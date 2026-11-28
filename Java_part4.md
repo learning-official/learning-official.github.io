@@ -1643,3 +1643,27 @@
     - 而從yml讀取的list可以直接無痛轉成 `List<String>`，超級方便ww，接著利用Sream方式操作轉成World即可！
     ![image](https://hackmd.io/_uploads/rJr-IXDkXx.png)
      - 預計明天把cron加進去就大功告成啦！
+
+## Day332
+#### 學習重點 : Minecraft Plugin第九課 : 清道夫功能完善Part3
+- cron設計 ⭐⭐⭐⭐⭐
+    - 其實這部分比我想像中的複雜ww，首先是要設定cron的parser，因為paper本身並不支援cron因此我必須先藉由外部 `cronutils`，將String cron轉成Cron物件。
+    - 接著透過 `ExecutionTime.forCron`，去決定Time的推算規則。
+    - 再來利用 `ExecutionTime.timeToNextExecution()` 放入當前時間去推算距離下次Execute的Duration為何。
+    - 透過上述可以寫下這四行 : 
+    ```java=
+    // 取得cron expression
+    String cronExpr = plugin.getConfig().getString("schedule.clearTask.cron", "*/10 * * * *");
+    // 依賴utils parsing成Cron物件
+    Cron cron = parser.parse(cronExpr);
+    // 藉由cron取得執行時間的推算物件
+    ExecutionTime executionTime = ExecutionTime.forCron(cron);
+    // 取得當前與下一次Execute間隔
+    Duration timeToNext = executionTime.timeToNextExecution(ZonedDateTime.now()).orElse(null);
+    ```
+- 實際成果 ⭐⭐⭐
+    - 現在變成是可以透過讀取config的worlds，並根據cron去決定執行間隔。
+    ![image](https://hackmd.io/_uploads/BkGCCvd17x.png)
+    ![image](https://hackmd.io/_uploads/rJE0ADOJml.png)
+- 預計完成 ⭐⭐
+    - 明天應該就可以把clearLag的模擬版做好ㄌ，只差設定MiniMessage！
