@@ -1667,3 +1667,20 @@
     ![image](https://hackmd.io/_uploads/rJE0ADOJml.png)
 - 預計完成 ⭐⭐
     - 明天應該就可以把clearLag的模擬版做好ㄌ，只差設定MiniMessage！
+
+## Day333
+#### 學習重點 : Minecraft Plugin第九課 : 清道夫功能完善.final
+- config最終配置 ⭐⭐⭐
+    - 我最後將config訂為以下樣式 : 
+    ![image](https://hackmd.io/_uploads/SyVHehKyXg.png)
+    - 加上announcement的讀取就大功告成啦~
+    - 喔我順便把音效也加了進來，所以目前倒數 & 清除都有音效ㄌ
+- 倒數功能 ⭐⭐⭐⭐
+    - 目前就是透過countdown去設定何時開始顯示「清除倒數」，因此必須加上一個schedule（這邊都用sync），因此原executionScheudule改成 `Duration-countdown` 的方式，將後續清除作業交給 `倒數schedule`。
+    - 接著就跟指令模式一樣，藉由AtomicInteger去設定倒數timer，然後每20ticks喚醒一次。
+    - 最後根據worlds去對每個worlds的players發送一次Sound！
+- 指令部分拔除 ⭐⭐
+    - 由於有config配置ㄌ，因此指令可以先丟掉啦~ 只留下 `/clear reload` 去重新確定config的更動。
+- 實際成果 ⭐⭐
+    - 以下是展示影片 : 
+    <video src="https://r2.uploads.tw/2026/11/d5mQEqJfXg.mp4" style="width: 100%; max-width: 640px;" controls playsinline></video>
