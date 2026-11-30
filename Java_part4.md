@@ -1684,3 +1684,18 @@
 - 實際成果 ⭐⭐
     - 以下是展示影片 : 
     <video src="https://r2.uploads.tw/2026/11/d5mQEqJfXg.mp4" style="width: 100%; max-width: 640px;" controls playsinline></video>
+
+## Day334
+#### 學習重點 : Spring 電商專案Part-4 aka 最後收尾 aka 最後一個月了w
+- 想法 ⭐⭐
+    - 稍微看了一下自己這近一年的努力，其實也收穫了不少東西w。
+    - 這次收尾我會著重在 `Docker` 跟 `Redis` 上，這算是一種延伸吧owo，畢竟系統大致上完善即可，可以朝著效能、部屬來走ㄌ！
+    - 因此這次我打算跟Part-3一樣，分成前後兩個領域學習，最後再把專案做整合！
+    - TODO list : 
+        - Redis的整合與設計
+        - Docker部屬
+- Redis想法 ⭐
+    - 由於目前專案上的Category有個樹狀讀取，基本上都是讀取，因此我想說可以藉由Redis存快取，減少打DB的次數！
+    - 還有像是Rate Limit、token refresh等都是我想透過Redis完成的！
+- Docker想法 ⭐
+    - 由於我對Docker算很陌生，只知道他可以部屬專案，然後是隔離環境就這樣w，但我想要玩玩看owo。
