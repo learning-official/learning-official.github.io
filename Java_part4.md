@@ -1699,3 +1699,14 @@
     - 還有像是Rate Limit、token refresh等都是我想透過Redis完成的！
 - Docker想法 ⭐
     - 由於我對Docker算很陌生，只知道他可以部屬專案，然後是隔離環境就這樣w，但我想要玩玩看owo。
+
+## Day335
+#### 學習重點 : Docker初見！
+- 何謂Docker？ ⭐⭐⭐⭐⭐
+    - 在理解Docker之前，先來看看何謂Container！
+    - Container 
+        - Container是一個獨立且隔離的執行程式，像是我的專案、資料庫...，由專案or服務被打包成 `Image`(映像檔) 所建立出來的，因此Container就像是object，Image就是Class。
+        - 每個Container都有自己的IP、Port、主機名...，簡單來說就是一個小型的主機，但少了獨立系統！
+    - 而Docker就是聚集了一堆Container，並具備輕量化的Linux核心（WSL2），所有Container共用一個OS Kernel，並由Docker去做配置以及協調。
+    - 而配置的工作就會在 `docker-compose.yml`，去做設定
+    - 由於常見的MySQL、Redis等本來就有打包好的Image，因此不需要再自行打包，但自己本身的專案就需要藉由 `Dockerfile` 配置打包流程！
