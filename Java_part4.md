@@ -1710,3 +1710,42 @@
     - 而Docker就是聚集了一堆Container，並具備輕量化的Linux核心（WSL2），所有Container共用一個OS Kernel，並由Docker去做配置以及協調。
     - 而配置的工作就會在 `docker-compose.yml`，去做設定
     - 由於常見的MySQL、Redis等本來就有打包好的Image，因此不需要再自行打包，但自己本身的專案就需要藉由 `Dockerfile` 配置打包流程！
+
+## Day336
+#### 學習重點 : Docker基本指令與Desktop建置
+- docker基本指令 ⭐⭐⭐
+    - 藉由昨天的理解，可以知道Docker管理許多Image，而Image可以被建置變成Container，最後啟動Container就大功告成！
+    - 因此今天就來學學docker的基本指令！
+- 指令 ⭐⭐⭐
+    - 拉取image : 如果要下載Image，就需要使用pull將指定Image拉取下來！
+    ```=
+    docker image pull <TARGET>
+    ```
+    - 列出image : 而拉取下來後，可以檢查Docker上存在的映像檔
+    ```=
+    docker image ls
+    ```
+    - 建置成容器 : 將image列出後，可以找到image的ID，接著需要藉由這個ID來create成Container
+    ```=
+    docker container create --name <命名容器名稱> -p <本機的Port>:<容器的Port> <ImageID>
+    ```
+    - 這邊輸入本機port、容器port是為了要轉發自主機上發送的請求給容器
+    - 列出容器 : 接著就可以用下方的指令來查看Docker上的容器！而同樣地，容器也會有ID，等等藉由ContainerID來啟動它！
+    ```=
+    docker container ls -a
+    ```
+    - 啟動容器 : 再來就是將容器給啟動！
+    ```=
+    docker container start <容器ID/容器名稱>
+    ```
+    - 而我們也可以進入容器的shell去使用 `ls`、`cd` 等指令
+    ```=
+    docker container exec -it <容器ID/容器名稱> sh
+    ```
+- Docker desktop建置 ⭐⭐⭐
+    - 首先是去Docker下載桌面版，並安裝WSL配置輕量化的Linux核心，作為Docker的OS Kernel
+    - 接著就可以用圖形介面來執行剛剛的指令啦w，甚至可以在裡面找不同公司支援的Image檔！
+- Docker vs. VM ⭐⭐⭐
+    - 我覺得這張圖畫得不錯 : 
+    ![image](https://hackmd.io/_uploads/H17sHsTkXg.png)
+    - 其實分別很簡單，就差在一個執行環境是否有獨立的核心以及硬體而已！
