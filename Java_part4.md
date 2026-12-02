@@ -1746,6 +1746,6 @@
     - 首先是去Docker下載桌面版，並安裝WSL配置輕量化的Linux核心，作為Docker的OS Kernel
     - 接著就可以用圖形介面來執行剛剛的指令啦w，甚至可以在裡面找不同公司支援的Image檔！
 - Docker vs. VM ⭐⭐⭐
-    - 我覺得這張圖畫得不錯 : 
+    - 我覺得這張圖畫得不錯 - [The Good and the Bad of Docker Containers by AltexSoft](https://www.altexsoft.com/blog/docker-pros-and-cons/) : 
     ![image](https://hackmd.io/_uploads/H17sHsTkXg.png)
     - 其實分別很簡單，就差在一個執行環境是否有獨立的核心以及硬體而已！
