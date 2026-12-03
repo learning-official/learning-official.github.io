@@ -1749,3 +1749,18 @@
     - 我覺得這張圖畫得不錯 - [The Good and the Bad of Docker Containers by AltexSoft](https://www.altexsoft.com/blog/docker-pros-and-cons/) : 
     ![image](https://hackmd.io/_uploads/H17sHsTkXg.png)
     - 其實分別很簡單，就差在一個執行環境是否有獨立的核心以及硬體而已！
+
+## Day337
+#### 學習重點 : Dockerfile與docker-compose
+- 兩者分別為何？ ⭐⭐⭐
+    - 簡單來說，Dockerfile用於「將一個專案、程式打包成Image檔」，而docker-compose用於串聯每個Container，包含連線、以及啟動參數。
+- Dockerfile ⭐⭐⭐⭐⭐
+    - 簡單理解Dockerfile就是以「疊層」的方式來看，比如我建置我的Spring專案 : 
+        - 先去裝 `maven、JDK`
+        - 接著再去 `pom.xml` 找到所有依賴套件並下載
+        - 打包成 `.jar`
+        - 進到第二階段 : 捨棄原本的maven，只留下JRE跟jar檔
+        - 最終形成Image！
+    - 因此Dockerfile就是將原本笨重的專案變成輕量化的Image！
+- docker-compose.暫留明天寫 ⭐
+    - 這邊有點複雜，我明天再繼續寫w，今天有點小忙
