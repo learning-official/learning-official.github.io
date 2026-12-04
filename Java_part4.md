@@ -1764,3 +1764,62 @@
     - 因此Dockerfile就是將原本笨重的專案變成輕量化的Image！
 - docker-compose.暫留明天寫 ⭐
     - 這邊有點複雜，我明天再繼續寫w，今天有點小忙
+
+## Day338
+#### 學習重點 : docker-compose的架構
+- 基本架構 ⭐⭐⭐⭐
+    - 我們已經知道docker-compose是在串聯Containers，因此在該檔案中，會分成三部分 : 
+        - services : 要啟動的容器服務(一般配置Image)
+        - volumes : 宣告持久化資料空間
+        - networks : 建立虛擬網路，一般傾向docker內部共用預設網路
+- services ⭐⭐⭐⭐⭐
+    - 這也是最重要的部分，要去設定每個服務的
+        - 容器來源(Image)
+        - 連線ports
+        - 環境變數
+        - 資料掛載區(volumes)
+        - healthcheck(容器上線後執行的指令確認服務正常)
+        - depends_on(此容器上線前應該先等哪些容器上線)
+- volumes ⭐⭐⭐⭐⭐
+    - 由於容器是可以被刪除的，因此針對容器掛載的資料，需要有個區塊永久化儲存，否則就會跟著容器一起消失！
+    - 一般來說volumes的掛載會跟database container相關，所以在services的db服務中一定會有volumes的路徑設定（`外部端口 : db內部路徑`）
+    - 因此在volumes這塊只需要指定路徑外部端口即可存取db
+- 架構呈現
+    ```yml=
+    services:
+      mysql:
+        image: mysql:8.0
+        environment:                  
+          MYSQL_ROOT_PASSWORD: # ... 
+          MYSQL_DATABASE: # ...
+        ports:                         
+          - "3307:3306"
+        volumes:                      
+          - mysql_data:/var/lib/mysql
+        healthcheck:                   
+          test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+          interval: 5s
+          timeout: 5s
+          retries: 10
+
+      app:
+        build: .                      
+        ports:
+          - "8080:8080"
+        environment:
+          SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mall?useSSL=false&serverTimezone=Asia/Taipei&allowPublicKeyRetrieval=true
+          SPRING_DATASOURCE_USERNAME: # ...
+          SPRING_DATASOURCE_PASSWORD: # ...
+        depends_on:
+          mysql:
+            condition: service_healthy 
+
+    volumes:
+      mysql_data:
+    ```
+- 指令打包 ⭐⭐⭐
+    - 啟動指令只需要呼叫該compose即可
+    ```=
+    docker compose up -d
+    ```
+    - 加 `-d` 可以讓compose過程在背景執行，後面也可以加上 `--build`，這樣可以重新打包改動過的程式、Dockerfile！
