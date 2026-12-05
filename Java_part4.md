@@ -1823,3 +1823,25 @@
     docker compose up -d
     ```
     - 加 `-d` 可以讓compose過程在背景執行，後面也可以加上 `--build`，這樣可以重新打包改動過的程式、Dockerfile！
+
+## Day339
+#### 學習重點 : schema.sql與data.sql初始化配置
+- 資料庫的初始化配置 ⭐⭐⭐⭐⭐
+    - 今天先跳脫docker，來看看Spring Boot是如何配置資料庫的！
+    - 學Spring這麼多天了，其中的精隨就是「約定大於配置」，因此儘管說要配置資料庫，不如說是把資料庫語法放到某個資料夾即完成配置！
+    - 因為Spring在預設情況下，會去 `src/main/resources/` 掃描相關配置檔，包括 `schema.sql`、`data.sql`，前者用於建表，後者用於塞入預設資料。
+- Spring預設的classpath ⭐⭐⭐⭐⭐
+    - Spring預設的classpath在編譯時期會將 `src/main` 中的 `java/`、`resources/` 檔案放到同一資料夾中。
+    - 因此當我說「Spring的classpath」時，我的 `org/` 會跟 `application.properties`、`data.sql` 等同一階層。 
+- Spring掃描資料庫配置 ⭐⭐⭐⭐
+    - Spring預設掃描資料庫的設定是 : 
+    ```=
+    spring.sql.init.schema-locations = classpath*:schema.sql
+    spring.sql.init.data-locations = classpath*:data.sql
+    ```
+    - 由於專案大多會依賴其他套件，若其他套件也有設定schema、data，則也必須在啟動時掃描到，因此預設的classpath會加上 `*`，表示所有classpath（每個專案的最上層），都去掃描其中的 `...`。
+- 關於 `schema.sql` 與 `data.sql` ⭐⭐⭐⭐⭐⭐
+    - 其實內部邏輯很簡單，就是執行建表，跟塞資料。
+    - 不過我們知道 JPA實體在Hibernate執行時，就會根據成員建表了，所以我在建表時，只需要針對「不是JPA實體的資料」即可。
+    - 好比如說我的shedlock是用於執行緒上，因此不是實體，此時就需在schema上加入建表指令。
+    - 而 `data.sql` 則是塞入預設資料，像是我的Role本身與Permission有映射關係，所以在role、role_permission上都需要預設角色跟其關聯之權限，此時就會在data寫入相關指令。
