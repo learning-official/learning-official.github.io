@@ -1845,3 +1845,37 @@
     - 不過我們知道 JPA實體在Hibernate執行時，就會根據成員建表了，所以我在建表時，只需要針對「不是JPA實體的資料」即可。
     - 好比如說我的shedlock是用於執行緒上，因此不是實體，此時就需在schema上加入建表指令。
     - 而 `data.sql` 則是塞入預設資料，像是我的Role本身與Permission有映射關係，所以在role、role_permission上都需要預設角色跟其關聯之權限，此時就會在data寫入相關指令。
+
+## Day340
+#### 學習重點 : docker的environment設定、redis部屬
+- docker-compose中的Environment setting ⭐⭐⭐⭐⭐⭐
+    - 透過昨天的架構認識，我們知道在設定service時，有個叫做environment的東西。
+    - 它的原理很簡單，內部設定環境變數，再由Container去做讀取。
+        - 這邊要注意，儘管Containers共享OS Kernel，但Container設定的環境變數屬於其process（私人記憶體），因此容器們是無法讀取對方設定的環境變數！
+    - 像是我的Mall專案，由於SQL在不同環境需要有不同設定方式（本地端用localhost:3306，docker用mysql:3306、AWS用...），因此十分適合使用環境變數，再由mall專案的application去找到環境變數做賦值。
+    - 還有個好處是，未來我要把專案開源給其他人使用時，對方可以填寫環境變數接到自己的SQL。若我Hard code在專案封包中，這樣會造成資安疑慮且不解耦。
+- redis的設定 ⭐⭐⭐
+    - 要設定redis並連結上Spring Boot專案，要做兩步 : 
+        - 設定service
+        - 放到環境變數供 `application.properties` 讀取。
+    - service的設定與mysql大同小異 : 
+        ```=
+      redis:
+          image: redis:7-alpine
+          ports:
+            - "6379:6379"
+          healthcheck:
+          test: [ "CMD", "redis-cli", "ping" ]
+          interval: 5s
+          timeout: 3s
+          retries: 5
+        ```
+    - 而環境變數則是放到mall的service中 : 
+        ```=   
+        environment:
+          # ...
+          SPRING_DATA_REDIS_HOST: redis
+          SPRING_DATA_REDIS_PORT: 6379
+        ```
+        - 這邊不需要在application寫任何東西，因為Spring官方就有「預設」redis的環境變數讀取，因此只要environment設定的變數名稱一樣即可被mall專案連上。
+        - 不過還是要先去 `pom.xml` 引入 `spring-boot-starter-data-redis`！
