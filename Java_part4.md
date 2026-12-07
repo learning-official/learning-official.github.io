@@ -1879,3 +1879,16 @@
         ```
         - 這邊不需要在application寫任何東西，因為Spring官方就有「預設」redis的環境變數讀取，因此只要environment設定的變數名稱一樣即可被mall專案連上。
         - 不過還是要先去 `pom.xml` 引入 `spring-boot-starter-data-redis`！
+
+## Day341
+#### 學習重點 : redis串接 - Spring RedisConfiguration
+- 串接的第一步 : 啟用Redis與快取 ⭐⭐⭐⭐⭐⭐
+    - 由於 `pom.xml` 這部分就只是單純引入redis跟快取，就不多寫了owo
+    - 先來看看Spring是如何序列化的 : 
+        - Spring會將DTO序列化成byte[]，因此DTO通常需要實作Serializable（平常回傳給前端，走的是 `@RestController`，有配備Jackson，因此不會走序列化這條路）
+        - 因此存進Redis時，是一串byte，十分難懂。
+    - Spring設計 `GenericJackson2JsonRedisSerializer` :
+        - 因此當我們要實現快取，通常會先以Spring提供的這個類別「將物件轉成JSON字串，再送進redis的Map」。
+    - 了解完流程後，接著就可以在 `config/` 下加入Redis的Config，且在其中以兩層架構來設計快取 : 
+        - `jsonSerializer` : 將物件序列化成JSON字串。
+        - `cacheConfiguration` : 設計cache的TTL、鍵值對
