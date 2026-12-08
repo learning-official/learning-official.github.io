@@ -1892,3 +1892,53 @@
     - 了解完流程後，接著就可以在 `config/` 下加入Redis的Config，且在其中以兩層架構來設計快取 : 
         - `jsonSerializer` : 將物件序列化成JSON字串。
         - `cacheConfiguration` : 設計cache的TTL、鍵值對
+
+## Day342
+#### 學習重點 : redis串接 - 細看RedisConfiguration
+- 何謂ObjectMapper？ ⭐⭐⭐⭐
+    - 我們知道在 `@RestController` 的設計當中，回傳一個Object給前端，會在中間被Jackson轉成JSON後才呈現。
+    - 而Jackson轉換的核心邏輯就是使用ObjectMapper在做事！
+        - Spring有註冊一個預設的ObjectMapper Bean，幫你設定好所有轉換流程，通常不太需要動到，要用也可以直接注入。
+    - 因此可以說，ObjectMapper就是「JSON跟Java Object之間正反序列化的轉換器」。
+- 如何自行配置一個ObjectMapper？ ⭐⭐⭐⭐⭐⭐⭐
+    - 先說說為何要自己配置 : 
+        - Spring預設轉換成JSON的mapper當中並不會記錄該Object的型別，因此不具備被轉換回來的設定。
+        - 而我們在Request要求使用者傳入JSON時，都會先給定傳入的目標DTO類別，因此傳入時有類別依據。
+        - 所以綜上所述，Spring預設的mapper沒有理由要特別紀錄object型別。
+        - 當我們要存進redis時，就是等哪天要取出來嘛，所以這時候就必須確保存進去的JSON格式要記錄class，才能在轉回時有類別依據！
+    - 因此我們會在ObjectMapper的設計當中加入這個 : 
+    ```java=
+    objectMapper.activateDefaultTyping(
+                LaissezFaireSubTypeValidator.instance,
+                ObjectMapper.DefaultTyping.NON_FINAL,
+                JsonTypeInfo.As.PROPERTY
+    );
+    ```
+    - 告訴自定義ObjectMapper在轉換時，必須存入 `"@class" : ..."`。
+    - 接著再把ObjectMapper塞進 `GenericJackson2JsonRedisSerializer`。
+- Redis快取設定 ⭐⭐⭐⭐
+    - 在快取配置當中，需要給定快取的時效性與鍵值對存取的方式。
+    - 關於鍵值對 : 
+        - 我們知道值就是JSON字串，那麼鍵呢？
+        - 鍵其實就是針對要快取的method做annotation時，去命名的。
+        - 如以下範例 : 
+        ```java=
+        @Cacheable(value = "categoryTree", key = "'all'")
+        public Response<List<CategoryResponse>> getTree(){//...}
+        ```
+        - 最後會被組成一個key叫做 : `categoryTree::all`，對上JSON字串作為value。
+    - 以上所述，可以配置以下流程 : 
+    ```java=
+    @Bean
+    public RedisCacheConfiguration cacheConfiguration() {
+        return RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(Duration.ofMinutes(5))
+                .disableCachingNullValues()       
+                .serializeKeysWith(
+                        RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer())
+                )
+                .serializeValuesWith(
+                        RedisSerializationContext.SerializationPair.fromSerializer(jsonSerializer())
+                );
+    }
+    ```
