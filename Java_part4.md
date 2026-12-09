@@ -1942,3 +1942,31 @@
                 );
     }
     ```
+
+## Day343
+#### 學習重點 : redis串接 - 快取流程與測試
+- 快取的設計 ⭐⭐⭐⭐⭐
+    - 我們目前已經將RedisCache配置好了，接下來只需要針對我們想要攔截的method加上 `@Cacheable(key=..., value=...)` 即可！
+    - 而我第一個要處理的是Category的 `getTree` 問題！
+    - 由於getTree是讀多寫少的method，因此很適合作為redis快取的對象，可以有效減少SQL重複連線、查詢的問題，且若日後分類樹規模越來越大，一次SELECT的目標也會變大，不適合短時間被重複請求（高併發）。
+    - 實際寫法 : 
+        ```java=
+        @Cacheable(value = "categoryTree", key = "'all'")
+        public Response<List<CategoryResponse>> getTree(){
+            return getTreeS();
+        }
+        ```
+        - 這邊的value跟key不是存進去的 `key:value`，而是 `{命名空間}:{key}`，因此結合Response會變成 `{Namespace}/{key}:{JSON}`。
+    - 關於SpEL
+        - 可以發現在 `key` 的指定中，也使用 `"'all'"` 這樣的包法，也就是很熟悉的SpEL語法！
+        - 就跟PreAuthorize模式一樣，可以使用 `#id` 來取得method內部變數。但我目前不需要，只需要給一個key名稱即可。
+- 快取測試 ⭐⭐⭐⭐⭐
+    - 可以發現，第一次呼叫getTree時，耗時約500ms : 
+    ![image](https://hackmd.io/_uploads/SktI3kweXg.png)
+    - 接著到redis的cli輸入 `keys *` 查看當前記憶體中的Map : 
+    ![image](https://hackmd.io/_uploads/rkev2yDxXl.png)
+    - 會發現確實存下了該次Response。
+    - 接著再打一次API : 
+    ![image](https://hackmd.io/_uploads/HyBv31vgml.png)
+    - BANG！時間變成7ms啦！
+    - 由此可以知道，從「原本SQL連線 + SELECT + O(N) 組裝CategoryTree」到只需要經過O(1) HashMap的redis查詢確實差很多！
