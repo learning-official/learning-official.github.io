@@ -1970,3 +1970,29 @@
     ![image](https://hackmd.io/_uploads/HyBv31vgml.png)
     - BANG！時間變成7ms啦！
     - 由此可以知道，從「原本SQL連線 + SELECT + O(N) 組裝CategoryTree」到只需要經過O(1) HashMap的redis查詢確實差很多！
+
+## Day344
+#### 學習重點 : redis串接 - CacheEvict與redis-cli
+- 關於CacheEvict ⭐⭐⭐⭐⭐⭐
+    - 當我們更新某個項目時，如 `新增類別`，此時就會跟快取(假設剛好有人在更新前打了API且快取時效未過)中的內容產生差異。
+    - 我們可以利用 `@CacheEvict` 來刪除快取中的資料，同樣的，我們可以指定value、key
+    - 同樣地，value指的是Namespace，而key我們可以同樣使用SpEL，或者指定 `allEntries = true`，直接將該Namespace下的所有key刪除！
+    ```java=
+    @CacheEvict(value = "categoryTree", allEntries = true)
+    public Response<CategoryResponse> createCategory(//...)
+    ```
+    - 接著可以發現當我先發一個GET存進快取後，建立新分類時，categoryTree內部的key就消失ㄌ！
+        - 原本的 : 
+        ![image](https://hackmd.io/_uploads/B1xZqY7deQg.png)
+        - 發完POST更新分類樹後 : 
+        ![image](https://hackmd.io/_uploads/rJboF7OlXx.png)
+- 關於redis-cli ⭐⭐⭐⭐
+    - 前兩天針對redis操作都是在redis-cli操作，而其跟一般的sh有何不同呢？
+        - `sh` : 一般Linux的指令介面，指向其作業系統的終端機
+        - `redis-cli` : 存在作業系統中的一個執行檔，對接redis系統
+    - 而要直接進入redis-cli的話可以使用 : 
+    ```=
+    docker compose exec redis redis-cli
+    ```
+    - 但這邊就衍伸出一個問題 : 「Port是對外開放的，若他人可以連到我的Port進到redis-cli，不就可以肆意增刪redis嗎?」
+    - 因此可以在 `compose.yml`加上一些參數！那這就留到明天再來做吧！
