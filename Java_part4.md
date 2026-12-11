@@ -1996,3 +1996,24 @@
     ```
     - 但這邊就衍伸出一個問題 : 「Port是對外開放的，若他人可以連到我的Port進到redis-cli，不就可以肆意增刪redis嗎?」
     - 因此可以在 `compose.yml`加上一些參數！那這就留到明天再來做吧！
+
+## Day345
+#### 學習重點 : redis串接 - redis密碼設定
+- 如何建立redis密碼 ⭐⭐⭐⭐
+    - 在 `docker-compose.yml` 的redis service中加入
+    ```=
+    command: redis-server --requirepass <密碼>
+    ```
+    - 接著在test部分先進行登入測試 : 
+    ```=
+    test: ["CMD", "redis-cli", "-a", "<密碼>", "--no-auth-warning", "ping"]
+    ```
+    - 運行在我的Mall專案則可以針對env加上 `REDIS_PASSWORD` 連結到application。
+    ```=
+    SPRING_DATA_REDIS_PASSWORD: <密碼>
+    ```
+    - command是指「覆蓋service啟動時要執行的指令」，一般預設的redis在啟動時，不會帶有 `--requirepass`，因此是「無密碼」的啟動。
+    - 若我們加上 `--requirepass <密碼>`，則可以對redis-cli加上一層保護層。
+    - 當我們進到redis輸入指令時，就會被擋下來 : 
+    ![image](https://hackmd.io/_uploads/B1v0t9KgXx.png)
+    - 此時就必須輸入 : `AUTH <密碼>` 進行登入。
