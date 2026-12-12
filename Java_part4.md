@@ -2017,3 +2017,21 @@
     - 當我們進到redis輸入指令時，就會被擋下來 : 
     ![image](https://hackmd.io/_uploads/B1v0t9KgXx.png)
     - 此時就必須輸入 : `AUTH <密碼>` 進行登入。
+
+## Day346
+#### 學習重點 : redis串接 - redis-cli指令
+- redis-cli的指令可以幹嘛？ ⭐⭐⭐⭐⭐
+    - 其實在一般開發中，幾乎不會以純redis指令在做事，但其還是有必要性 : 
+        - 除錯、檢查
+        - 了解指令內容應用到Java code
+    - 像是我設計的快取key有時效性，就可以使用 `TTL <key>` 來查詢該key的到期時間。
+    - 而之前在設計RedisConfig時，也有寫到RedisTemplate，這個部分就是針對我們想要使用redis指令在Java code時的設計。
+- redis-cli常見指令 ⭐⭐⭐⭐⭐
+    - `SET`、`GET`、`EXSITS`、`DEL`，SET在建立key時後面加上 `<VALUE>`，其餘接上`<KEY>`後即可執行 `取得`、`檢查`、`刪除`。
+    - `EX` 後綴 : 若在 `SET <KEY> <VALUE>` 後加上 `EX <TIME>`，可以為key加上時效性（否則一般都是永久）。
+    - `TLL <KEY>` : 可以查看一個key的有效時間
+        - 若顯示 `-1` 表示永不過期，若顯示 `-2` 表示Key不存在。
+    - `SCAN <INDEX> MATCH <KEY> COUNT <NUM>` : 由於 `KES *` 會列出所有key（儘管可以利用Namespace縮小範），但由於redis是單執行緒，因此不適合大批搜尋。因此有更好的辦法，也就是使用 `SCAN`，這有點像Pagination --> 分批搜尋，且可以加上關鍵字（Namespace），縮小範圍+分批搜尋。
+        - 每次搜尋都會回傳下一個INDEX，以及目前INDEX所含有的KEY（看NUM填多少）。
+    - `DBSIZE` : 檢查redis含有多少key。
+    - `FLUSHDB` : 清除所有key。
