@@ -2038,7 +2038,7 @@
     - `FLUSHDB` : 清除所有key。
  
 ## Day347
-#### 學習重點 : redis串接 - StringRedisTemplate設計
+#### 學習重點 : redis串接 - RateLimit設計
 - 如何設計？ ⭐⭐⭐⭐
     - 當我們想要在redis上自行建立一些機制，例如防止API被惡意攻擊，就可以自己設計 `INCREMENT+TTL` 去限制單一時間內可打API的次數。
     - 而這時，我們就需要自行設計redis指令的觸發邏輯，同時，也必須寫一個AOP掛在我們想要防止被攻擊的API身上，從而連接API與redis。
