@@ -2036,3 +2036,17 @@
         - 直到INDEX回傳0，表示掃描完畢。
     - `DBSIZE` : 檢查redis含有多少key。
     - `FLUSHDB` : 清除所有key。
+ 
+## Day347
+#### 學習重點 : redis串接 - StringRedisTemplate設計
+- 如何設計？ ⭐⭐⭐⭐
+    - 當我們想要在redis上自行建立一些機制，例如防止API被惡意攻擊，就可以自己設計 `INCREMENT+TTL` 去限制單一時間內可打API的次數。
+    - 而這時，我們就需要自行設計redis指令的觸發邏輯，同時，也必須寫一個AOP掛在我們想要防止被攻擊的API身上，從而連接API與redis。
+    - 因此若要設計此種功能，我們會需要幾個分工 : 
+        - Exception設計
+        - AOP設計
+    - 前者很簡單，由於我專案Part2就已經抽離出Exception，因此只需要針對BusinessLogicErrorCode內部加上一個 `TOO_MANY_REQUESTS` 的成員即可。
+    - 後者則要分為annotation與Aspect。
+        - 針對annotation，我設計 `max`、`seconds` 兩個參數。
+        - 藉由讀取max、seconds，Aspect就可以寫入相對應的TTL與count>max時拋出Exception的動作！
+    - 由於今天小忙，所以留到明天再來實際寫code吧！
