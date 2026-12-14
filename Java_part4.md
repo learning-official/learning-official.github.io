@@ -2050,3 +2050,35 @@
         - 針對annotation，我設計 `max`、`seconds` 兩個參數。
         - 藉由讀取max、seconds，Aspect就可以寫入相對應的TTL與count>max時拋出Exception的動作！
     - 由於今天小忙，所以留到明天再來實際寫code吧！
+
+## Day348
+#### 學習重點 : redis串接 - RateLimit完工
+- 關於RateLimit的code設計 ⭐⭐⭐⭐
+    - 昨天已經將思路寫好了，今天只需要應用於三個層面即可！
+        - `Aspect` : 以StringRedisTemplate為主，發送Redis指令
+        - `Annotation` : 設計 `@RateLimit(max=, seconds=)` 掛在端點上
+        - `Exception` : 加上 `TOO_MANY_REQUESTS` 的業務邏輯Exception。
+- Aspect設計 ⭐⭐⭐⭐⭐⭐⭐⭐
+    - 後兩者比較沒有甚麼重點我就先跳過ㄌ
+    - 先來看看Aspect應該如何設計？
+    - 首先要先決定「請求過多時存入的key該叫甚麼？」
+        - `rate_limit:<method_name>:<clientIp>`
+        - 這樣可以有效分類成「哪個端點被呼叫」+「哪個ip重複呼叫」。
+        - 因此我們會需要從HttpServletRequest當中提取ip，並且藉由annotation取得掛載的method_name。
+    - 以下設定好key形式，並且取得RateLimit物件。
+    ![image](https://hackmd.io/_uploads/ByozYITxQx.png)
+    - 接著就是針對決定好的key，以StringRedisTemplate操作指令。
+    ![image](https://hackmd.io/_uploads/ryMBF8pgXl.png)
+    - `opsForValue` 是指要操作Redis「原生String型態」（其餘還有ForZSet、Hash..），後者 `increment` 則是指要「操作的指令」，最後放入要執行的「對象key」
+- 實際測試 ⭐⭐⭐⭐
+    - 先在 `[POST] /auth/login` 掛上 `@RateLimit(max=2, seconds=30)`
+    - 接著實際打API : 
+    ![image](https://hackmd.io/_uploads/HJgfns8pxml.png)
+    - 打第三次時 : 
+    ![image](https://hackmd.io/_uploads/B1e6oLplmg.png)
+    - 成功！
+- 資安問題 ⭐⭐⭐⭐⭐⭐⭐⭐
+    - 其實這邊有個問題，由於我擷取客戶端ip是使用 `X-Forwarded-For`，並擷取該ip的第一段（實際長這樣 : `X-Forwarded-For: <客戶端IP>, <代理1 IP>, <代理2 IP>`）。
+    - 但X-Forwarded-For可以直接在Header設置，因此我可以竄改clientIP，像我故意設定Header的X-Forwarded-For是8.8.8.1，接著在redis上呼叫，就會發現確實存了我設定的值！
+    ![image](https://hackmd.io/_uploads/SJ7ZpUTeXg.png)
+    - 這樣就會導致限流失效！因此必須要再找找看實務上是如何解決ㄉ！
