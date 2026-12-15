@@ -2082,3 +2082,18 @@
     - 但X-Forwarded-For可以直接在Header設置，因此我可以竄改clientIP，像我故意設定Header的X-Forwarded-For是8.8.8.1，接著在redis上呼叫，就會發現確實存了我設定的值！
     ![image](https://hackmd.io/_uploads/SJ7ZpUTeXg.png)
     - 這樣就會導致限流失效！因此必須要再找找看實務上是如何解決ㄉ！
+
+## Day349
+#### 學習重點 : redis串接 - 關於 X-Forwarded-For 與 getRemoteAddr
+- 關於正確取得客戶端IP的選擇 ⭐⭐⭐⭐⭐⭐⭐
+    - 昨天我嘗試使用客戶端IP作為key的一種獨特命名空間，但由於 `X-Forwarded-For` 是可以在Header被篡改的，因此不能代表正確的客戶端IP。
+    - 因此在「沒有反向代理」的情況下，使用 `getRemoteAddr()` 會比 `X-Forwarded-For` 更好。
+        - 原因 : 其抓的是TCP連線層的來源IP，在沒有代理情況下，來源IP就自然會是客戶端
+            - 這與抓 `X-Forwarded-For` 的概念不一樣，`X-Forwarded-For` 是用來在「HTTP 層」傳遞原始客戶端、沿途Proxy IP清單的Header，而 `getRemoteAddr` 則是取得當前TCP連線IP。
+            - 因此若連線路徑是 : `真實使用者IP ──(TCP連線 1)──[Nginx代理]──(TCP連線 2)── [Mall 後端]`。
+            - 在後端使用 `X-Forwarded-For` 取得的是Nginx轉發的真實使用者IP。而使用 `getRemoteAddr` 取得的是Nginx本人的IP。
+    - 在「有代理」情況下的選擇，同樣地，可以選擇使用 `getRemoteAddr`，但必須在 `application.properties` 當中加入 `server.forward-headers-strategy=NATIVE`，以下是這串配置可以做到的事 : 
+        - 檢查「直連TCP IP」，檢查該IP是否存於受信任之IP清單中。
+        - 若直連IP屬於Proxy且為受信任之IP，則檢查下一個代理IP是否受信任。
+        - 直到檢查到不在受信任IP清單之IP就停下來作為getRemoteAddr的回傳值。
+    - 以上檢查都是從 X-Forwarded-For 開始最右邊往左檢查。
