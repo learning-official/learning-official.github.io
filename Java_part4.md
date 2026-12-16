@@ -2102,14 +2102,14 @@
 #### 學習重點 : redis串接 - JWT黑名單設計
 - 完成昨天的IP轉發偽造問題 ⭐⭐⭐⭐
     - 根據昨天的分類，由於目前還處於本地部屬(未代理)的階段，因此在 `application.properties` 中，還不需要使用 `server.forward-headers-strategy=NATIVE`，所以先設定為NONE。
-    - 而在RedisAspect中取得ClinetIp的設計，可以選擇直接回傳 `getRemoteAddr`。
+    - 而在RateLimitAspect中取得ClientIp的設計，可以選擇直接回傳 `getRemoteAddr`。
     - 等到上線時，也不需要更動到Aspect，只需要將NONE改為NATIVE即可！
 - 關於JWT經logout後的設計 ⭐⭐⭐⭐⭐⭐
     - 由於目前logout只是將前端localstorage清除而已，實際上拿著舊token還是可以登入。
     - 因此我可以設定一個名單是 `當使用者打logout，但token尚未過期的token名單`，存進redis中（以JWT解析token剩餘時間作為TTL）。
     - 這樣當使用者拿舊token走SecurityContext時，我就可以透過查詢redis名單預先將該token擋下來，這樣也少了一次打DB的次數(找userDetail)
     - 設計思路 : 
-        - 首先是先取得JWT paylaod層的jti，也就是token的UUID作為待會作為key的命名空間。
-        - 接著設計 `auth/logout機制，當使用者打logout時，先解析目前token的剩餘時間，若大於0，則找到jti並存進redis。
+        - 首先是先取得JWT payload層的jti，也就是token的UUID作為待會作為key的唯一辨識碼。
+        - 接著設計 auth/logout機制，當使用者打logout時，先解析目前token的剩餘時間，若大於0，則找到jti並存進redis。
         - 最後在原本我設計的SpringSecurity當中，是對 `/auth/**` 進行放行，不確認authentication，但是關於logout還是需要，因此針對logout必須要求authenticated。
     - 明天再來設計，今天先這樣！
