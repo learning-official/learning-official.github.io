@@ -2113,3 +2113,52 @@
         - 接著設計 auth/logout機制，當使用者打logout時，先解析目前token的剩餘時間，若大於0，則找到jti並存進redis。
         - 最後在原本我設計的SpringSecurity當中，是對 `/auth/**` 進行放行，不確認authentication，但是關於logout還是需要，因此針對logout必須要求authenticated。
     - 明天再來設計，今天先這樣！
+
+## Day351
+#### 學習重點 : redis串接 - JWT黑名單實作完工
+- 整體實作分工 ⭐⭐⭐⭐
+    - 延續昨天的設計思路，今天實際把「JWT登出黑名單」落實到專案中，總共動了五個地方 : 
+        - `JwtUtil` : 幫Token補上UUID (`jti`)，並提供取得剩餘時間與jti的方法
+        - `UserService` / `UserController` : 新增 `[POST] /auth/logout` 端點，把登出Token寫進Redis
+        - `JwtAuthenticationFilter` : 進SecurityContext前先查Redis黑名單攔截
+        - `SecurityConfiguration` : 改成設置 `/auth/logout` 需要authenticated。
+        - 前端 `index.html` : 登出時先呼叫後端API，再清掉localStorage（AI幫我做ww）
+- JwtUtil擴充 ⭐⭐⭐⭐⭐
+    - 為了避免把整串超長的Token當作Redis Key，我在 `sign()` 簽發時補上了 `.withJWTId(UUID.randomUUID().toString())`（原本預設jti是null，需要特別寫）
+    - 另外新增了兩個工具method : 
+        - `getRemainingMillis(token)` : 計算 `exp - now`，回傳剩餘有效毫秒數（若已過期則回傳0）。
+        - `getJti(token)` : 取得該token的UUID。
+- Logout端點與Redis寫入 ⭐⭐⭐⭐⭐
+    - 在 `UserController` 新增 `[POST] /auth/logout` 接收 `Authorization` Header，並於 `UserResponseEnum` 補上 `SUCCESSFULLY_LOGOUT("109")` 維持專案的Enum規範。
+    - 實際寫進Redis的邏輯如下 : 
+    ```java=
+    public Response<Void> logout(String rawToken){
+        String token = JwtUtil.decode(rawToken);
+        long remainingMillis = JwtUtil.getRemainingMillis(token);
+        if (remainingMillis > 0) {
+            stringRedisTemplate.opsForValue().set(
+                    "jwt:blacklist:" + JwtUtil.getJti(token),
+                    "1",
+                    Duration.ofMillis(remainingMillis)
+            );
+        }
+        return Response.of(UserResponseEnum.SUCCESSFULLY_LOGOUT);
+    }
+    ```
+    - 只有當Token還沒過期（`remainingMillis > 0`）才需要放進Redis。
+- Filter攔截與Security順序調整 ⭐⭐⭐⭐⭐⭐
+    - 在 `JwtAuthenticationFilter` 中，先確認key有沒有在redis blacklist當中 : 
+    ```java=
+    if (Boolean.TRUE.equals(stringRedisTemplate.hasKey("jwt:blacklist:" + JwtUtil.getJti(token)))) {
+        filterChain.doFilter(request, response);
+        return;
+    }
+    ```
+    - 只要命中，就進下一個Filter但不寫入 `SecurityContextHolder`，後面的Spring Security就會自動因為「未認證」而回傳 `401`，同時還省下一次打DB的動作。
+    - 而在 `SecurityConfiguration` 由於原本有 `.requestMatchers("/auth/**").permitAll()`，Spring Security的規則是**由上往下匹配**的，因此必須把需要驗證的端點拉到最前面 : 
+    ```java=
+    .requestMatchers("/auth/logout").authenticated()
+    ```
+- 實際測試 ⭐⭐⭐⭐
+    - 登入取得Token後呼叫logout，進到 `redis-cli` 查詢 `jwt:blacklist:*` 與 `TTL`，確認已寫入且正在倒數。
+    ![image](https://hackmd.io/_uploads/S1NbGUWWQg.png)
