@@ -2162,3 +2162,22 @@
 - 實際測試 ⭐⭐⭐⭐
     - 登入取得Token後呼叫logout，進到 `redis-cli` 查詢 `jwt:blacklist:*` 與 `TTL`，確認已寫入且正在倒數。
     ![image](https://hackmd.io/_uploads/S1NbGUWWQg.png)
+
+## Day352
+#### 學習重點 : redis串接 - 何謂ZSet？
+- ZSet？ ⭐⭐⭐⭐
+    - ZSet是Redis的一種資料結構，可以想成是 `HashMap+TreeSet` 的綜合版，一邊帶有 `<String, Double>`，同時每個value又做為Comparator的一種比較基準，且帶有 **不重複** 的特性，因此很適合拿來做排行榜！
+    - 一般來說，會以「value 對 score」的方式來指名「ZSet元素 與 其排名」，舉個例子，「熱銷商品ID 與 商品熱銷排名」就是一種ZSet的實踐方式！
+- ZSet的實踐方式 ⭐⭐⭐⭐⭐
+    - 在ZSet當中管理了兩種資料結構，一種是ziplist，另一種是skiplist : 
+        - ziplist : 就是一般的ArrayList，找資料時從頭開始掃，因此適用於**小型資料集**，時間複雜度O(N)，若資料量大，掃描就會變慢。示意結構 : `(商品A, 2分, 商品B, 5分, ...)`
+        - skiplist : 採用LinkedList的方式，因此需要存pointer，但用於**大型資料集**，可藉由「分區資料」來省下查表時間，像是以下圖表所示 : 
+        ![image](https://hackmd.io/_uploads/Bkoz0aMWXe.png)
+        [圖源 : Why Redis Chose the Skip List for Its Sorted Sets (ZSET)](https://www.linkedin.com/pulse/why-redis-chose-skip-list-its-sorted-sets-zset-jisan-ahmed-uubdc)
+        - 算是一種空間換時間（O(logN)）吧w
+    - 關於ziplist被替換成listpack的部分 : 
+      - 舊版 ziplist 為了支援「從後往前」倒著找資料，在每個節點「開頭」記錄「前一個節點」有多長 (`prevlen`)。
+      - 因為 1 byte 最多只能記錄到 `253`，一旦前一個節點超過 `253 bytes`，`prevlen` 就會從 1 byte 膨脹成 5 bytes，連帶讓**這個節點自己也變胖 4 bytes**。
+      - 如果原本有一排剛好 `250 bytes` 的節點，只要前面塞進一個大節點，就會害後面整排節點像骨牌一樣連鎖變胖（`250B -> 254B`），引發大量記憶體重新搬移，最壞情況會退化成 $O(N^2)$！
+      - 而新版 listpack 則是改在每個節點的「尾巴」記錄「自己有多長」，不管前一個節點有多大！
+      - 這樣一來，前面不管塞了多大的資料都不會影響後面，解決了連鎖更新問題；且倒著遍歷時，只要往左看一眼前一個節點尾巴寫的長度，一樣能精準跳轉回去！
