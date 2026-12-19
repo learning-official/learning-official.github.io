@@ -2181,3 +2181,34 @@
       - 如果原本有一排剛好 `250 bytes` 的節點，只要前面塞進一個大節點，就會害後面整排節點像骨牌一樣連鎖變胖（`250B -> 254B`），引發大量記憶體重新搬移，最壞情況會退化成 $O(N^2)$！
       - 而新版 listpack 則是改在每個節點的「尾巴」記錄「自己有多長」，不管前一個節點有多大！
       - 這樣一來，前面不管塞了多大的資料都不會影響後面，解決了連鎖更新問題；且倒著遍歷時，只要往左看一眼前一個節點尾巴寫的長度，一樣能精準跳轉回去！
+
+## Day353
+#### 學習重點 : redis串接 - 結合ZSet與TransactionSynchronizationManager
+- 看看Redis與Transactional的設計 ⭐⭐⭐⭐⭐
+    - 由於 `StringRedisTemplate` 的設計與JPA無關，因此在Transactional的method當中，不會有何時commit、rollback等規範。
+    - 因此若我在Transactonal的method中寫了redis指令，是會馬上執行的！這就會產生一個問題 : 「該筆交易如果rollback，redis部分是無法撤銷的」。
+    - 為了解決這個問題，我們必須將redis指令與Transactional建立關係，讓指令在正確commit後才會執行！
+- TransactionSynchronizationManager ⭐⭐⭐⭐⭐
+    - 這個類別就是用於Transactional的method中（若不在交易方法使用這個類別會報錯）。
+    - 其使用ThreadLocal綁定在當前交易上，掌管該筆交易的狀態與生命週期。
+    - 因此我們可以利用該類別來註冊一個動作，使其在commit後才執行！
+    - 以下是範例 : 
+    ```java=
+    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+        @Override
+        public void afterCommit() {
+            // ...callback實作
+        }
+    });
+    ```
+- 關於ZSet的寫法 ⭐⭐⭐
+    - 同樣是使用 `stringRedisTemplate`，但不是使用opsForValue，而是使用opsForZSet，且其中寫下 `key, value, delta`。
+    ```java=
+    for (OrderResponse order : orderList) {
+        stringRedisTemplate.opsForZSet().incrementScore(
+                "merchandise:sales:rank",
+                order.getMerchandiseResponse().getId(),
+                order.getQuantity()
+        );
+    }
+    ```
