@@ -2212,3 +2212,16 @@
         );
     }
     ```
+
+## Day354
+#### 學習重點 : redis串接 - 實測ZSet與存入情況
+- ZSet的設計成果 ⭐⭐⭐⭐⭐
+    - 透過昨天在method中寫入的 `TransactionSynchronizationManager` 指派aftercommit的ZSet指令，我們可以在一個order在正確commit完後將商品訂購數量加至該value對應的score上。
+    - 接著我就要來驗證上述流程是否可行。
+    - 因此我先針對不同商品下訂不同數量，接著進入redis-cli使用以下指令 : 
+        - `TYPE merchandise:sales:rank` : 確認該key的type為ZSet。
+        - `ZCARD <key>` : 查看該zset的value數量。
+        - `ZREVRANGE <key> 0 9 WITHSCORES` : 取得前10名的value。
+        - `ZREVRANGE <key> 0 -1 WITHSCORES` : 取得全部排名。
+    ![image](https://hackmd.io/_uploads/BJk_zOr-Qe.png)
+    - 由於這幾天太忙，所以暫緩進度owo。
