@@ -2225,3 +2225,20 @@
         - `ZREVRANGE <key> 0 -1 WITHSCORES` : 取得全部排名。
     ![image](https://hackmd.io/_uploads/BJk_zOr-Qe.png)
     - 由於這幾天太忙，所以暫緩進度owo。
+
+## Day355
+#### 學習重點 : redis串接 - ZSet熱銷排行GET端點設計思路
+- 前言 ⭐⭐⭐
+    - 昨天已經驗證完透過 `TransactionSynchronizationManager` 在訂單commit後將銷量寫進Redis的ZSet，接下來就要設計 `[GET] /products/hot` 來取得熱銷排行榜！
+    - 今天先把整體的查詢流程擬好，明天再來實作！
+- DTO與Enum準備 ⭐⭐⭐
+    - 先在 `MerchandiseResponseEnum` 新增 `SUCCESSFULLY_GET_HOT_RANKING("304")`。
+    - 我應該會再新增一個DTO `HotMerchandiseResponse`，封裝一組 `MerchandiseResponse` : `salesCount`，讓前端可以直接顯示熱銷件數。
+- Service核心查詢流程與避坑點 ⭐⭐⭐⭐⭐⭐
+    - 儘管GET通常不會有太多問題，但還是要限制搜尋上限(pagination limit)
+    - 蒐集所有商品ID成List，再使用 `merchandiseDao.findAllById(ids)`。
+    - 由於MySQL的 `WHERE id IN (...)` **不保證回傳順序**，若直接回傳排行榜就會亂掉！
+        - 解法 : 先把DB查回來的商品轉成 `Map<String, Merchandise>`，再照著原本Redis `tuples` 的順序去Map裡面依序取值組裝回傳。
+        - 如果某個ID在Map裡找不到（商品已被刪除），就直接跳過避免NPE！
+- 資料一致性 ⭐⭐⭐⭐
+    - 當賣家透過 `MerchandiseService.deleteById()` 下架商品時，也要同時執行 `opsForZSet().remove("merchandise:sales:rank", id)`，把排行榜裡的該商品一起清掉，避免出現已下架的商品。
