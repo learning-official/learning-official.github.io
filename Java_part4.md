@@ -2243,3 +2243,18 @@
 - 資料一致性 ⭐⭐⭐⭐
     - 當賣家透過 `MerchandiseService.deleteById()` 下架商品時，也要同時執行 `opsForZSet().remove("merchandise:sales:rank", id)`，把排行榜裡的該商品一起清掉，避免出現已下架的商品。
 
+## Day356
+#### 學習重點 : redis串接 - ZSet排行榜端點完工
+- 實作內容綜整 ⭐⭐⭐⭐⭐
+    - 延續昨天的設計流程，今天正式把 `[GET] /products/hot` 實作完啦~
+    - 主要改動了 4 個部分 : 
+        -  新增 `HotMerchandiseResponse`（包住 `MerchandiseResponse` 與 `salesCount`），並在 `MerchandiseResponseEnum` 補上 `SUCCESSFULLY_GET_HOT_RANKING("304")`。
+        - getHotMerchandise : 
+            - 限制 `limit` 上限（預設10、最高50）。
+            - 用 `reverseRangeWithScores(SALES_RANK_KEY, 0, safeLimit - 1)` 拿到依分數高到低排好的 `TypedTuple`。
+            - 收集全部商品ID後，用 `merchandiseDao.findAllById(ids)` 一次撈回，轉成 `Map<String, Merchandise>`。
+            - 最後**照著Redis原本的 `tuples` 順序**去Map做對應後組裝回傳，找不到商品就自動跳過防NPE！
+        - **資料一致性** : 商品下架刪除時，用 `opsForZSet().remove(SALES_RANK_KEY, id)` 移除排行榜殘留。
+- 實際執行
+    - 實際執行端點後可以得到以下成果 : 
+    ![image](https://hackmd.io/_uploads/SJPRi2wbXx.png)
