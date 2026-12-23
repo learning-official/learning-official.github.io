@@ -2258,3 +2258,24 @@
 - 實際執行
     - 實際執行端點後可以得到以下成果 : 
     ![image](https://hackmd.io/_uploads/SJPRi2wbXx.png)
+
+## Day357
+#### 學習重點 : redis串接 - 何謂Lua腳本？
+- 何謂Lua？ ⭐⭐⭐⭐
+    - Lua 是一種**輕量、執行快**的嵌入式腳本語言。
+    - 而在 Redis中，其原生就內建了 Lua 執行引擎，因此我們可以將一坨Redis指令打包成Lua腳本，一次執行完畢。
+- 為什麼Redis要搭配Lua腳本？ ⭐⭐⭐⭐⭐⭐
+    - 回顧前面做的 `RateLimitAspect` 限流：原本在 Java 裡是先送 `INCR`、再送 `EXPIRE`（兩次獨立的網路請求）。
+    - 若執行完 `INCR`（此時TTL尚未設定，預設-1）伺服器就斷線，導致 `EXPIRE` 沒送到，該 IP 就會因為永遠不過期而被**鎖死**！
+    - 改用 Lua 腳本可以一次解決兩大問題 : 
+        1. 原子特性 : Redis 單執行緒會一口氣把整段 Lua 腳本執行完畢，中間絕不會被其他請求插隊，也不會只執行一半。
+        2. 減少網路傳輸 : 把原本2次網路請求壓縮成1次，效能更快！
+- 限流Lua腳本長什麼樣？ ⭐⭐⭐⭐
+    ```lua=
+    local count = redis.call('INCR', KEYS[1]) -- Lua的陣列是從1開始
+    if count == 1 then
+        redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1]))
+    end
+    return count
+    ```
+    - 今天先搞懂 Lua 在 Redis 裡的定位，明天再透過 Spring 的 `DefaultRedisScript` 實際整合進 `RateLimitAspect`！
