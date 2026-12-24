@@ -2279,3 +2279,13 @@
     return count
     ```
     - 今天先搞懂 Lua 在 Redis 裡的定位，明天再透過 Spring 的 `DefaultRedisScript` 實際整合進 `RateLimitAspect`！
+
+## Day358
+#### 學習重點 : redis串接 - Lua腳本整合進限流
+- 關於Lua腳本應用到限流的設計 ⭐⭐⭐⭐⭐
+    - 首先是原本使用的 `stringRedisTemplate.opsForValue().increment...`，這種設計直接對某型態做某動作，但由於腳本本身是一指令集，不適用於opsFor..的操作，因此會改成使用 `stringRedisTemplate.execute...`，後面放入Lua腳本，以及Lua需要的參數。
+    - 昨天已經完成Lua腳本的設計，現在我會需要先引入Lua腳本，這邊使用了Redis的Script來存取，並以static只讀取一次來避免多次讀腳本的問題。
+    ![image](https://hackmd.io/_uploads/By9p8h9Zme.png)
+        - 這邊很酷的是，Redis存取整數的格式64 signed bit，對應到Java就是Long，因此要設為Long才不會報錯。
+    - 接著就是在RateLimit改掉原本設計的ops，換成execute版本 : 
+    ![image](https://hackmd.io/_uploads/rJ66L2q-7e.png)
