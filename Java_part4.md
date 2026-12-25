@@ -2289,3 +2289,25 @@
         - 這邊很酷的是，Redis存取整數的格式64 signed bit，對應到Java就是Long，因此要設為Long才不會報錯。
     - 接著就是在RateLimit改掉原本設計的ops，換成execute版本 : 
     ![image](https://hackmd.io/_uploads/rJ66L2q-7e.png)
+
+## Day359
+#### 學習重點 : redis串接 - 快取三大問題
+- 前言 ⭐⭐⭐
+    - Redis 的實作也差不多完成ㄌ（快取、CLI、限流、Lua、JWT blackList、ZSet），今天來整理一下我之前在網路上看到的幾個redis常見問題！
+- 快取穿透（Cache Penetration） ⭐⭐⭐⭐⭐
+    - **狀況**：請求一個 **Redis沒有、MySQL也不存在的資料**，因為查不到就不會寫進快取，導致每筆請求都直接穿過 Redis 砸向 MySQL。
+    - **解法**：
+        1. 查無資料時也將該key塞一個 `""` 進 Redis，並給極短的TTL。
+        2. 進 Redis/DB 前先擋掉不合法的 ID 格式，先確認參數格式再走快取/DB。
+        3. Bloom Filter：利用雜湊先粗判一個ID是否有機會有資料，再進行DB，這比給空字串還要省空間。
+- 快取擊穿（Cache Breakdown） ⭐⭐⭐⭐⭐
+    - **狀況**：針對**熱門 Key**，在 **TTL 剛好過期的那一毫秒**湧入大量請求，大家同時 Cache Miss 並衝進 MySQL 重建同一份快取。
+    - **解法**：
+        1. 只有第一個搶到鎖的請求能去查 DB 重建快取，其餘請求等待快取建立後取得快取資料。
+        2. Redis 不設真實 TTL，改在 Value 內多存一個 `expireTime` 欄位；過期時先照常回傳舊資料，同時另開背景執行緒更新快取。
+- 快取雪崩（Cache Avalanche） ⭐⭐⭐⭐⭐
+    - **狀況**：大量不同的 Key 在同一時間集體過期，或者 **Redis 伺服器整個掛掉**，導致所有流量瞬間全砸向 MySQL。
+    - **解法**：
+        1. 隨機TTL：改成 `30 分鐘 + 隨機 1～5 分鐘`，打散過期時間。
+        2. 部署改採多點分流打散資料、哨兵機制去決定Master，保持Redis穩定性。
+        3. 多級快取：搭配本機快取與已經實作的 `@RateLimit` 限流保護 MySQL。
