@@ -2311,3 +2311,18 @@
         1. 隨機TTL：改成 `30 分鐘 + 隨機 1～5 分鐘`，打散過期時間。
         2. 部署改採多點分流打散資料、哨兵機制去決定Master，保持Redis穩定性。
         3. 多級快取：搭配本機快取與已經實作的 `@RateLimit` 限流保護 MySQL。
+
+## Day360
+#### 學習重點 : 專案部署 - .env設定
+- 前言 ⭐
+    - redis的部分我相信我也實作了不少功能，似乎可以來準備收尾專案Part-4ㄌ，同時也是學Java系列收尾！ ⭐⭐⭐⭐
+- 關於部署後上傳至Github的env設定
+    - 由於我的密碼(DB、Redis...)以往都是明文放在 `application.properties`，但實際上專案推上Github後，會以 `.env` 來放敏感資訊，並配上 `.gitignore` 讓專案推上去自動過濾掉敏感檔案。
+    - 而在 `application.properties` 以及 `docker-compose.yml` 中，就可改以 `${placeholder}` 來抽離敏感資訊，同時在 `.env` 填入對應資訊即可！
+    - 所以從docker部屬到專案上線，可以總結幾個步驟 : 
+        1. `.env` 設定資訊
+        2. docker部署時取出env資訊替代placeholder
+        3. 專案容器啟動後，將資訊寫進該容器的環境變數
+        4. application.properties取得容器環境變數
+    - 基本上會長這樣 : 
+    ![image](https://hackmd.io/_uploads/B1eIGEpbmx.png)
