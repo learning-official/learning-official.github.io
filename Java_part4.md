@@ -2326,3 +2326,24 @@
         4. application.properties取得容器環境變數
     - 基本上會長這樣 : 
     ![image](https://hackmd.io/_uploads/B1eIGEpbmx.png)
+
+## Day361
+#### 學習重點 : 專案部署 - 從dev到prod的須知
+- 關於dev到prod的須知 ⭐⭐⭐⭐⭐⭐
+    - 一般來說在開發/測試時，我們會在主機開port連進docker內部的某個port，像是「`6379:6379`、`3307:3306`」等，但在正式版中，我們通常不會將這些port直接開放給外部做連線（只在docker內部網路互通）。
+    - 在我的專案中，以mall為主要出口，允許外部port連進來，其餘服務redis、mysql就只做區域連線。
+    - `docker-compose` 修正 : 
+        - 一般來說 `docker-compose` 用於正式版，而至於需要做測試時開放給外部連的port，可以另外開一個 `docker-compose.override`，屆時使用 `docker-compose up -d`，就會自動將兩者合併！
+        - 在 `docker-compose` 中，移除內部服務的外部port部分，將這部分改到 `docker-compose.overrdie`！
+    - 在正式版執行與本機測試版執行的時候，執行compose指令會不同 : 
+        - 正式版 : `docker compose -f docker-compose.yml up -d`
+        - 測試版 : `docker compose up -d`
+        - -f指定的是要compose的依據file是哪個
+    - `show_sql` 修正 : 
+        - 在測試版中，當我每次做query時，都會將sql log印在terminal上，這在正式版必須要關掉，否則會被洗版，因此我們會在 `.env` 將show_sql改為false。
+    - `FORWARD_HEADERS_STRATEGY` 修正 : 
+        - 前一個禮拜，我有做過關於X-Forwarded-For與getRemoteAddr的設計差別，最後選用的是getRemoteAddr配上`FORWARD_HEADERS_STRATEGY=NONE` 的設計，但之前都在本地端，因此先將其設為了NONE，現在要模擬上線的話則必須改為NATIVE！
+- 實際上線看看 ⭐⭐
+    - 查看redis與sql確實都顯示 `port/tcp`，表示走內網，而mall本身則是 `0.0.0.0:8080->8080/tcp`，表示提供外網連入。
+    ![image](https://hackmd.io/_uploads/HkWuIOC-7l.png)
+    - 實際打API也確認沒有sql_log出現拉～
