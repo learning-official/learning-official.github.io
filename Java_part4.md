@@ -2347,3 +2347,29 @@
     - 查看redis與sql確實都顯示 `port/tcp`，表示走內網，而mall本身則是 `0.0.0.0:8080->8080/tcp`，表示提供外網連入。
     ![image](https://hackmd.io/_uploads/HkWuIOC-7l.png)
     - 實際打API也確認沒有sql_log出現拉～
+
+## Day362
+#### 學習重點 : 專案部署 - GCP VM部署
+- 流程 ⭐⭐⭐⭐⭐
+    - 本文參考來源 : [古古的後端筆記 - 終身免費的 VM 服務！Google Cloud 免費方案分享](https://kucw.io/blog/gcp-free-tier/)
+    - 要將一個專案部署到VM上，通常會需要有幾個步驟 : 
+        - 建立一個VM，在其中建置docker環境
+        - 專案丟到Github上
+        - 在VM中git clone專案
+        - cd專案後執行docker compose
+- VM ⭐⭐⭐⭐⭐⭐⭐
+    - 由於Google Cloud有提供免費額度的VM，因此在主機配置上就單純選用 `us-central + 1GB RAM + 20GB硬碟`，反正只是練習部署看看w。
+    - 啟用VM後進入VM的linux介面（透過ssh連接），下載git與docker。
+    - 由於RAM過小，可以先在硬碟中開一塊swap區，存放RAM放不下的資料，以免RAM炸開，安穩度過Build image的高峰期。
+- Mall專案push ⭐⭐⭐⭐⭐⭐⭐
+    - 透過我前幾天加入的部署設計（`.env` 抽離敏感資訊，不推上github，只留 `.env.example`）
+    - 在VM中抓取github專案（因為我是設計成private的專案，所以要加Github access token作為password登入）
+    - 在VM進入專案後，將 `.env.example` 複製到 `.env` 中，並將內部範例改成自己的敏感資訊，讓docker-compose可以抓到這些資訊。
+    - 這樣連結github比直接透過GCP的介面上傳還要好，因為可以版本控制，隨時更新。
+    - 另外要注意在compose的時候，要注意不要使用到 `docker-compose.override`，因為這個是屬於本地測試時的設計（開啟外網連入內部服務）。
+- 防火牆設定 ⭐⭐⭐⭐⭐⭐⭐
+    - 由於VM建立時，以最小化資安，會擋掉除了ssh需要連線的22 port，因此我針對mall專案開的外部port 8080其實也會被擋掉，所以我需要在GCP當中開一個新的防火牆規則，讓外部可以訪問到VM的8080 port。
+    - 不過另外一個方法是由於在建立VM時會開啟「HTTP/HTTPS」的80 port，所以也可以直接在docker-compose中將原本連到mall專案的8080改成80，就不用再特別新增一個防火牆規則了！
+- 實際上線連進去看看 ⭐⭐⭐
+    - 透過 `http://<VM-IP>:8080`，就可以進到我的Mall系統拉！
+    ![image](https://hackmd.io/_uploads/rJlAnqyM7e.png)
