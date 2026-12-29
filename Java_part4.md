@@ -2434,5 +2434,5 @@
         2. 打一次有掛 `@RateLimit` 的 API，進 Redis 查看限流 Key 紀錄的是不是自己的真實外網 IP（而非 `172.x.x.x`）。
     - 實際測試 : 
         - 實際打一遍只帶有VM-IP的網址，搭配RateLimit的login，可以得到以下成果
-        ![截圖 2026-12-29 上午9.30.44](https://hackmd.io/_uploads/rJew6FlMQg.png)
-        - 且redis有確實存取使用者IP
+        ![截圖 2026-12-29 上午9.30.44](https://hackmd.io/_uploads/SkmBCtxz7g.png)
+        - 且redis有確實存取使用者IP！
