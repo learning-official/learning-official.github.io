@@ -2373,3 +2373,66 @@
 - 實際上線連進去看看 ⭐⭐⭐
     - 透過 `http://<VM-IP>:8080`，就可以進到我的Mall系統拉！
     ![image](https://hackmd.io/_uploads/rJlAnqyM7e.png)
+
+## Day363
+#### 學習重點 : 專案部署 - 加入 Nginx 反向代理
+- 前言 ⭐⭐⭐
+    - 昨天把 Mall 專案成功部署到 GCP VM 跑起來了，不過當時是直接把 `app` 的 `8080` port 對外暴露，網址也都要多打一個 `:8080`。
+    - 加上之前有設好 `FORWARD_HEADERS_STRATEGY=NATIVE`，如果沒有真的在前面掛一層反向代理，這個設定其實等於還沒真正派上用場w。
+    - 因此今天就趁著最後收尾，在 `docker-compose` 裡幫專案加上 **Nginx**！
+- 為什麼要加 Nginx？ ⭐⭐⭐⭐⭐
+    - 減少對外開放Port：讓 `mall` 退回Docker內網，只讓 `nginx` 對外開標準的 `80` port（這邊原本就允許http/https，因此可以對80做訪問），網址直接輸入 `http://<VM-IP>` 就能連入。
+    - `FORWARD_HEADERS_STRATEGY=NATIVE` 派上用場：線上環境幾乎都是「反向代理 → Spring Boot」，由 Nginx 把真實來源 IP 寫進 `X-Forwarded-For`，後端才能還原使用者 IP，讓 `@RateLimit` 的限流正常抓到真實 IP（而不是 Nginx 容器的內網 IP）。
+    - 幫後端擋掉部分惡意流量：由於GCP VM只有1GB RAM，Nginx可以用極低的記憶體在外層幫忙擋掉過大的異常請求（如設定 `client_max_body_size 10m`）與緩衝慢速連線，保護系統的執行緒。
+    - **預留未來擴充空間**：之後如果買網域想上 HTTPS（SSL 憑證）、開 `gzip` 壓縮，或開多個 `app` 做負載平衡，都可以直接在 Nginx 層處理，完全不用動到 Spring Boot 程式碼。
+- 新增 `nginx/nginx.conf` ⭐⭐⭐⭐⭐⭐
+    - 主要是設定監聽 `80` port，並把請求 `proxy_pass` 給 Docker 同一個網路下的 `http://app:8080`，同時把關鍵的 Header 轉發過去：
+    ```nginx=
+    server {
+        listen 80;
+        server_name _;
+
+        client_max_body_size 10m;
+
+        location / {
+            proxy_pass http://app:8080;
+
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Forwarded-Port $server_port;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+    }
+    ```
+- 調整 Docker Compose（維持 dev / prod 分離） ⭐⭐⭐⭐⭐
+    - **`docker-compose.yml`（正式版）**：
+        - 把 `app` 原本的 `ports: "8080:8080"` 改成 `expose: ["8080"]`，只對同一個 Docker 內網開放（其實redis、mysql本身在docker-compose中也有隱含的expose，寫在其中各自的Dockerfile中，一般來說在docker-compose中寫expose只是一種mark）
+        - 新增 `nginx` 服務（`nginx:alpine`），對外開 `80:80` 並掛載 `./nginx/nginx.conf`。
+        ```yaml=
+          app:
+            build: .
+            expose:
+              - "8080"
+            # ...省略...
+
+          nginx:
+            image: nginx:alpine
+            ports:
+              - "80:80"
+            volumes:
+              - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+            depends_on:
+              - app
+        ```
+- 上線與驗證重點 ⭐⭐⭐
+    - 確認 VM 上 `.env` 的 `FORWARD_HEADERS_STRATEGY=NATIVE`、`JPA_SHOW_SQL=false`，且 GCP 防火牆已開啟 HTTP（`80` port）。
+    - 重新部署：`docker compose -f docker-compose.yml up -d --build`
+    - 驗證方式：
+        1. 直接用 `http://<VM-IP>` 進入商城與 Swagger UI（不加 `:8080`）。
+        2. 打一次有掛 `@RateLimit` 的 API，進 Redis 查看限流 Key 紀錄的是不是自己的真實外網 IP（而非 `172.x.x.x`）。
+    - 實際測試 : 
+        - 實際打一遍只帶有VM-IP的網址，搭配RateLimit的login，可以得到以下成果
+        ![截圖 2026-12-29 上午9.30.44](https://hackmd.io/_uploads/rJew6FlMQg.png)
+        - 且redis有確實存取使用者IP
