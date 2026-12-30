@@ -2436,3 +2436,35 @@
         - 實際打一遍只帶有VM-IP的網址，搭配RateLimit的login，可以得到以下成果
         ![截圖 2026-12-29 上午9.30.44](https://hackmd.io/_uploads/SkmBCtxz7g.png)
         - 且redis有確實存取使用者IP！
+
+## Day364
+#### 學習重點 : 專案Part-4總結
+- 總結專案Part-4 ⭐⭐⭐⭐
+    - 由於明天是最後一天，我想要回顧一下這整年的經歷，所以把專案部分提前一天結束！
+    - 這次專案共分為幾個部分：
+        - Docker - 從Image到Container、建立Dockerfile、走過docker compose建置流程、專案初始化資料
+        - Redis - 從部署Redis進Docker到連結上專案、spring引入redis並做configuration、ops、客製化execute、Lua腳本、限流
+- Docker整體回顧 ⭐⭐⭐⭐⭐⭐
+    - 關於Container : 
+        - 藉由Dockerfile設計打包流程（包含Port宣告）讓專案建置成Image檔，其中預先fetch dependency，一來是Portable，二來是Stable。
+    - 關於docker-compose : 
+        - 先是在每個Container注入相對應的環境變數，再來是串連Containers，除了設計啟動順序，還需要做healthcheck，最後是設定volumes以確保資料持久。
+    - 關於初始化（data、schema）: 
+        - 專案只負責對資料庫做CRUD，在做這些動作之前需要建立起目標，因此必須要先把table跟initial value建起來，schema先建table，data再塞資料。
+- Redis整體回顧 ⭐⭐⭐⭐⭐⭐⭐
+    - 關於引入與 Configuration :
+        - 在Docker加入Redis後，我們要在Spring裡對 `RedisTemplate`做config，同時可以搭配Spring Cache來玩快取。
+        - 這邊也要注意在 `RedisConfig` 做配置時，不能直接改全域的 `ObjectMapper`，而是另外獨立一個 JsonSerializer，才不會把原本 MVC設定的東西搞壞w。
+    - 快取、黑名單、ZSet 排行:
+        - **分類樹快取**：針對「讀多寫少」的分類樹加上 `@Cacheable`，更動時再以 `@CacheEvict(allEntries = true)` 清掉，減少DB連線次數。
+        - **JWT黑名單**：登出時把 token 的 `jti` 搭配動態 TTL 塞進 Redis，這樣在 `JwtAuthenticationFilter` 就能直接攔截，不用每次都進DB查。
+        - **ZSet排行**：為了避免訂單交易還沒成功就先加銷量，還特別用 `TransactionSynchronizationManager.afterCommit()` 確保commit後才更新，在查詢時也配合 `findAllById` 批次撈資料再重排，順便避開 N+1 問題！
+    - **限流、Lua 腳本與客製化 `execute`** :
+        - 透過自訂 `@RateLimit` + AOP 來保護 API，一開始是用 `ops` 分別做 `INCR` 跟 `EXPIRE`，但這不具備原子性，萬一中間斷掉 key 就變永不過期ㄌ。
+        - 所以最後改成寫 **Lua 腳本**，透過 `execute` 丟給 Redis 一次執行完，徹底解決原子性問題。
+- 部署與收尾回顧 ⭐⭐⭐⭐
+    - 把原本寫死的密碼抽進 `.env` 並透過 `.gitignore` 隔離，再用 `docker-compose.override.yml` 把開發環境跟正式環境的 port 分開看。
+    - 最後把系統丟上 **GCP** 同時掛Nginx保護port。
+- 小結 ⭐⭐⭐
+    - 從原本只在本機的 `mvn spring-boot:run`，到現在能自己包 Docker、接 Redis 系統、掛 Nginx 部署上雲端，Part-4 總算是漂亮收官ㄌ！
+    - 明天就是今年最後一天啦～～
