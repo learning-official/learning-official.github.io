@@ -1531,6 +1531,7 @@
       <!-- Dynamic Category Dropdowns -->
       <div id="dynamic-nav-dropdowns" style="display: flex; gap: 8px;"></div>
 
+      <button class="nav-item" onclick="location.href='./wrapped/'"><i class="fa-solid fa-record-vinyl"></i> Java 年度回顧</button>
       <button class="nav-item" id="btn-summary" onclick="ui.switch('summary')">
         <i class="fa-solid fa-book-bookmark"></i> 綜整筆記
       </button>
@@ -1560,6 +1561,7 @@
     <!-- Dynamic Mobile Category Groups -->
     <div id="dynamic-mobile-nav-groups" style="display: flex; flex-direction: column; gap: 6px; width: 100%;"></div>
 
+    <button class="mobile-nav-item" onclick="location.href='./wrapped/'"><i class="fa-solid fa-record-vinyl"></i> Java 年度回顧</button>
     <button class="mobile-nav-item" id="m-btn-summary" onclick="ui.switch('summary')">
       <i class="fa-solid fa-book-bookmark"></i> 綜整筆記
     </button>
@@ -1997,7 +1999,7 @@
           core.updateDashboardMetrics();
         }
       },
-      jumpToDay(tabName, dayText) {
+      jumpToDay(tabName, dayText, behavior = "smooth") {
         // Switch to the tab first
         ui.switch(tabName);
         
@@ -2024,7 +2026,7 @@
               const elementTop = element.getBoundingClientRect().top - mainContent.getBoundingClientRect().top + mainContent.scrollTop;
               mainContent.scrollTo({
                 top: elementTop - 30,
-                behavior: 'smooth'
+                behavior
               });
               
               // Highlight effect
@@ -2123,8 +2125,9 @@
       }
       // Hardcoded fallback logic
       if (dayNum <= 65) return 'Java_part1';
-      if (dayNum <= 156) return 'Java_part2';
-      return 'Java_part3';
+      if (dayNum <= 171) return 'Java_part2';
+      if (dayNum <= 254) return 'Java_part3';
+      return 'Java_part4';
     }
 
     // Core Processing Engine
@@ -3209,6 +3212,10 @@
         });
       });
       await Promise.all(loadPromises);
+      const javaDay = Number(new URLSearchParams(location.search).get('javaDay'));
+      if (Number.isInteger(javaDay) && javaDay >= 1 && javaDay <= 364) {
+        ui.jumpToDay(findPartForDay(javaDay), 'Day' + javaDay, 'instant');
+      }
       
       // Initialize Likes counter & Summary Notes
       core.initLikes();

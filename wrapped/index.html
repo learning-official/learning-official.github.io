@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java Wrapped 2026｜我的 Java 學習年度回顧</title>
+<meta name="description" content="364 天，4 部筆記。從 Hello World 到電商系統上雲，重播我的 Java 學習旅程。">
+<link rel="stylesheet" href="style.css">
+<script defer src="days.js"></script>
+<script defer src="story.js"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+<symbol id="star" viewBox="0 0 100 100"><path fill="currentColor" stroke="none" d="M50 0Q53 46 100 50Q54 53 50 100Q46 54 0 50Q46 46 50 0"/></symbol>
+</svg>
+<header>
+<a href="../" class="brand" aria-label="Learning-official 學習首頁"><svg viewBox="0 0 38 32"><path stroke-width="4.5" d="M3 13v7m8-12v17m8-22v26m8-20v14m8-11v7"/></svg>Learning-official</a>
+<div id="player">
+<audio id="jazz" src="coffee-break.mp3" preload="none" loop></audio>
+<div id="mix">
+<button id="music" aria-label="播放輕爵士" title="播放輕爵士">
+<svg class="note-icon" viewBox="0 0 24 24"><path d="M8 18V5l13-3v13M8 9l13-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="18" cy="15" rx="3" ry="2.5" fill="currentColor"/></svg>
+<svg class="pause-icon" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></svg>
+</button>
+<input id="volume" type="range" min="0" max="100" value="25" aria-label="背景音樂音量">
+</div>
+</div>
+<button id="menu" aria-label="章節總覽"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>章節總覽</button>
+<button id="share" class="circle" aria-label="分享回顧"><svg viewBox="0 0 24 24"><path d="M12 15V2M7 7l5-5 5 5M5 11H3v10h18V11h-2"/></svg></button>
+</header>
+<main>
+<div id="art" aria-hidden="true">
+<svg viewBox="0 0 680 660" class="poster">
+<defs>
+<linearGradient id="shine" x1="0" y1="0" x2=".8" y2="1">
+<stop stop-color="#070707"/><stop offset=".27" stop-color="#333"/><stop offset=".51" stop-color="#050505"/><stop offset=".8" stop-color="#272727"/><stop offset="1" stop-color="#060606"/>
+</linearGradient>
+<path id="label" d="M 240,320 a110,110 0 1,1 220,0 a110,110 0 1,1 -220,0"/>
+</defs>
+<path class="ribbon" d="M-175 57C100 316 105 -100 372 159S685 235 950 -55"/>
+<g class="disc">
+<circle cx="350" cy="320" r="278" fill="url(#shine)" stroke="#080808" stroke-width="6"/>
+<g id="grooves" fill="none" stroke="#888"/>
+<path fill="#fff" opacity=".09" d="M104 200A274 274 0 0 1 196 94L350 320ZM596 440A274 274 0 0 1 504 546L350 320Z"/>
+<circle cx="350" cy="320" r="128" fill="#ff73b6" stroke="#080808" stroke-width="8"/>
+<text font-size="13.8" font-weight="900" letter-spacing="2.4"><textPath href="#label" textLength="689">JAVA WRAPPED ✦ 2026 ✦ LEARNING-OFFICIAL ✦ JAVA WRAPPED ✦ 2026 ✦ LEARNING-OFFICIAL ✦ </textPath></text>
+<circle cx="350" cy="320" r="100" fill="none" stroke="black"/>
+<g id="cup" transform="translate(350 320) rotate(-12)" fill="#101010">
+<path d="M-56 -5H46Q44 56 -5 56Q-54 56 -56 -5M-70 54Q0 67 70 54Q57 76 0 76T-70 54"/>
+<path d="M44 4Q89 -4 65 23Q56 32 36 34" fill="none" stroke="#101010" stroke-width="10"/>
+<path id="steam" d="M-19 -13C-64 -43 14 -53 -9 -82C32 -50 -43 -40 -19 -13M9 -13C-23 -35 45 -49 27 -69C65 -44 1 -35 9 -13"/>
+</g></g>
+<g id="stat" text-anchor="middle" font-weight="900" transform="translate(350 320) rotate(-10)">
+<text y="16" font-size="87" letter-spacing="-5"></text>
+<text y="54" font-size="20" letter-spacing="3"></text>
+</g>
+<path class="ribbon" d="M1130 512C780 218 661 664 416 553S161 409 77 455S24 556 98 600"/>
+<g transform="translate(556 128) rotate(13)">
+<polygon id="burst" fill="#c1ff38" stroke="black" stroke-width="3"/>
+<path d="M-28 -17L-52 0L-28 17M28 -17L52 0L28 17M10 -30L-10 30" stroke="black" fill="none" stroke-width="10"/>
+</g>
+<use href="#star" x="50" y="102" width="82" height="82"/><use href="#star" x="19" y="185" width="42" height="42"/>
+<use href="#star" x="555" y="543" width="98" height="98"/><use href="#star" x="512" y="602" width="41" height="41"/>
+</svg>
+</div>
+<section id="story" aria-live="polite"></section>
+</main>
+<footer><b id="counter"></b><nav aria-label="回顧進度"></nav><button class="circle" id="prev" aria-label="上一頁"><svg><use href="#arrow"/></svg></button><button class="circle" id="next" aria-label="下一頁"><svg><use href="#arrow"/></svg></button></footer>
+<dialog aria-labelledby="panelTitle"><div class="bar"><h2 id="panelTitle"></h2><button class="circle" id="close" aria-label="關閉">×</button></div><div id="panel"></div></dialog>
+<output hidden></output>
+</body></html>
