@@ -48,17 +48,20 @@ const parts = [
       [318,333,'做出清道夫插件','把設定抽到配置檔，試玩 MiniMessage、向量和 Dialog。最後用排程串起清道夫功能，把公告內容也交給設定檔管理。'],
       [334,346,'把環境一起打包','用 Dockerfile 建映像，Compose 管理服務順序、健康檢查與資料卷。先建表再放初始資料，接著用 Redis 快取分類樹，更新分類時清掉舊快取。'],
       [347,359,'Redis 的四份工作','除了快取，還用有期限的 jti 記錄登出、用 ZSet 排熱銷榜，等交易提交才加銷量。限流則把計數與設定期限放進同一段 Lua，避免中途斷掉留下永不過期的鍵。'],
-      [360,364,'電商上雲','把環境變數抽到 .env，分開開發與正式環境的連接埠設定。把服務放上 GCP VM，讓 Nginx 反向代理請求，最後實測登入限流能否讀到使用者 IP。']
+      [360,364,'電商上雲','把環境變數抽到 .env，分開開發與正式環境的連接埠設定。把服務放上 GCP VM，讓 Nginx 反向代理請求，最後實測登入限流能否讀到使用者 IP。'],
+      [365,365,'履行年初的約定','出門玩也要背著電腦，終於寫滿一年。回頭看，從寄信學到非同步，從超賣學到鎖。下一年想試試每週做一個小作品，留點時間給自己。']
     ]
   }
 ];
 const slides = [
   {title:'Java Wrapped',color:'#b69afa'},
-  {title:'這一年的數字',color:'#ffce48',headline:'364 天，<br>一篇都沒漏。',intro:'從 Day 1 到 Day 364，四部筆記合計留下了 '+days.reduce((n,d)=>n+d.examples,0)+' 個標記為 Java 的程式碼區塊。',lines:parts.map((p,i)=>['Part 0'+(i+1),days.filter(d=>d.part===i+1).length+' 篇 · '+p.title])},
+  {title:'這一年的數字',color:'#ffce48',headline:'365 天，<br>一篇都沒漏。',intro:'從 Day 1 到 Day 365，四部筆記合計留下了 '+days.reduce((n,d)=>n+d.examples,0)+' 個標記為 Java 的程式碼區塊。',lines:parts.map((p,i)=>['Part 0'+(i+1),days.filter(d=>d.part===i+1).length+' 篇 · '+p.title])},
   ...parts,
   {title:'電商專案四部曲',color:'#ff8eac',headline:'一封信，<br>改寫了架構。',intro:'把四次專案結業式放在一起看，最能看出變化的，是那些最早就做過的功能。',lines:[['Day 80','忘記密碼，寄出一封信。'],['Day 156','寄信先移到背景，後來改由 Kafka 傳遞事件。'],['Day 265','驗證從 AOP 走到 Spring Security，排程也得有身分。'],['Day 364','訂單提交後才更新熱銷榜，整套系統跑上 GCP。']]},
   {title:'學習雜談',color:'#c2fb52',headline:'寫筆記，<br>比學習還累。',intro:'「突然發現，最累人的不是學習，是寫筆記🤣」',lines:[['Day 33','寫下來，是怕自己學了又忘。'],['Day 80','做完第一版，反而不知道接下來該學什麼。'],['Day 144','每完成一個功能，就多一個要學的概念。'],['Day 339','終於承認，偶爾也得給自己放個小假。']]},
-  {title:'年度終曲',headline:'Hello World!<br>這次，真的上線了。',color:'#b69afa',intro:'第一天，只有我的終端機看見那句問候。第 363 天，我在瀏覽器輸入 VM 的 IP，看著請求穿過 Nginx，抵達自己寫的服務。',lines:[['2026','364 篇筆記 · 4 次專案結業 · 1 套雲端電商']]}
+  ...boards,
+  {title:'年度小卡',color:'#ffcd56',headline:'這一年，<br>收進四張唱片。',intro:'一年裡有 146 天在做電商專案，也有 32 天留給了麥塊。挑一張小卡，帶走最想記住的那一段。',cards:true,lines:[]},
+  {title:'Day 365 · 年度終曲',headline:'2026 年的我，<br>辛苦啦！',color:'#b69afa',intro:'「好難想像我做到了！」為了守住年初的約定，連出去玩都背著電腦。明天起床，終於可以不用先想今天要學什麼了。',lines:[['Day 1','在終端機印出 Hello World! 和 YEAH。'],['Day 364','電商專案收工，從本機一路走到 GCP。'],['Day 365','365 天、4 部筆記，終於寫下「完結」。'],['下一站','想試試 52 週計畫，每週一件小作品，也想和別人一起開發、把 AI 接進後端。']]}
 ];
 $('#grooves').innerHTML=Array.from({length:54},(_,i)=>`<circle cx="350" cy="320" r="${136+i*2.58}" stroke-width="${i%9===0?1.6:.7}" opacity="${i%9===0?.64:.38}"/>`).join('');
 $('#burst').setAttribute('points',Array.from({length:32},(_,i)=>{
@@ -104,11 +107,12 @@ function go(i){
  if(i>0&&!musicChosen)playJazz();
  current=i;
  const s=slides[i],part=s.rows;
- const stat=['','364','65','106','83','110','04','08',''][i];
+ const end=i===slides.length-1;
+ const stat=part?String(part.at(-1)[1]-part[0][0]+1):s.data?String(s.data[0].count):s.cards?'04':end?'365':({1:days.length,6:'04',7:'08'}[i]||'');
  $('#cup').style.display=stat?'none':'';
  $('#stat').firstElementChild.textContent=stat;
- $('#stat').lastElementChild.textContent=stat?(i===6?'結業回顧':i===7?'篇雜談':'篇筆記'):'';
- $('#art .disc circle[fill="#ff73b6"]').style.fill=['','#ae96ff','#ffde52','#ff92bb','#a6e5ff','#cdf758','#ffdf65','#b49aff',''][i];
+ $('#stat').lastElementChild.textContent=stat?(end?'天達成':s.cards?'張小卡':s.data?s.unit+'・榜首':i===6?'結業回顧':i===7?'篇雜談':'篇筆記'):'';
+ $('#art .disc circle[fill="#ff73b6"]').style.fill=['','#ae96ff','#ffde52','#ff92bb','#a6e5ff','#cdf758','#ffdf65','#b49aff','#c3fa49','#ffce48','#b69afa','#c3fa49'][i];
  document.body.classList.toggle('inner',i!==0);
  document.body.style.setProperty('--paper',s.color);
  $('#counter').innerHTML=pad(i+1)+' <span>/ '+pad(slides.length)+'</span>';
@@ -118,18 +122,40 @@ function go(i){
  });
  $('#prev').disabled=!i;
  $('#next').disabled=i===slides.length-1;
- const lines=part?part.map(([a,b,t])=>[pad(a)+' – '+pad(b),t]):s.lines;
+ const lines=part?part.map(([a,b,t])=>[a===b?'Day '+a:pad(a)+' – '+pad(b),t]):s.lines;
  story.innerHTML=i?`
  <div class="eyebrow">${part?'PART '+pad(i-1)+'　/　DAY '+part[0][0]+' – '+part.at(-1)[1]:s.title}</div>
  <h2>${s.headline}</h2><p>${s.intro}</p>
- <div class="rows">${lines.map(([a,b])=>`<div class="row"><strong>${a}</strong>${b}</div>`).join('')}</div>`:
+ <div class="rows">${(lines||[]).map(([a,b])=>`<div class="row"><strong>${a}</strong>${b}</div>`).join('')}</div>`:
  `<div class="eyebrow">2026 年度學習回顧</div>
  <h1>Java<span class="year">2026</span><br>Wrapped</h1>
- <p>364 天，4 部筆記。<br>從 Hello World 到電商系統上雲。</p>`;
+ <p>365 天，4 部筆記。<br>從 Hello World 到電商系統上雲。</p>`;
  const cta=document.createElement('button');
  cta.className='cta';
- cta.innerHTML=!i?'<span class="play"></span>開始回顧':(part?'閱讀詳細回顧':i===8?'重新播放':i===6?'回看專案歷程':i===7?'讀雜談原文':'探索每日筆記')+' <svg><use href="#arrow"/></svg>';
- cta.onclick=()=>!i?go(1):part?details(s):i===8?go(0):i===7?diary():archive(i===6?[63,80,90,127,145,150,156,224,245,265,353,363,364]:null);
+ let label='探索每日筆記',action=()=>archive();
+ if(!i){label='<span class="play"></span>開始回顧';action=()=>go(1)}
+ else if(part){label='閱讀詳細回顧';action=()=>details(s)}
+ else if(s.data){
+   populateBoard($('#story .rows'),s,5);
+   label='完整排行與統計方式';action=()=>fullBoard(s);
+ }else if(s.cards){
+   const stack=$('#story .rows');
+   stack.className='card-stack';
+   cards.forEach((card,j)=>{
+     const preview=document.createElement('button');
+     preview.setAttribute('aria-label',card[2]+' · 查看小卡');
+     preview.append(makeCard(card,j));preview.onclick=gallery;
+     stack.append(preview);
+   });
+   label='收藏年度小卡';action=gallery;
+ }else if(end){
+   story.insertAdjacentHTML('beforeend','<a class="read-day" href="../?javaDay=365">讀 Day 365 原文 ↗</a>');
+   label='重新播放';action=()=>go(0);
+ }else if(i===6){
+   label='回看專案歷程';action=()=>archive([63,80,90,127,145,150,156,224,245,265,353,363,364],'專案歷程');
+ }else if(i===7){label='讀雜談原文';action=diary}
+ cta.innerHTML=label+(i?' <svg><use href="#arrow"/></svg>':'');
+ cta.onclick=action;
  story.append(cta);
  story.getAnimations().forEach(a=>{a.cancel();a.play()});
  window.scrollTo(0,0);
@@ -146,8 +172,8 @@ function choice(label,fn){
  button.onclick=fn;
  panel.append(button);
 }
-function archive(list=null){
- openPanel(list?'專案歷程':'每日筆記');
+function archive(list=null,title='每日筆記'){
+ openPanel(title);
  const search=document.createElement('input');
  search.placeholder='搜尋天數或主題，例如 302、Redis';
  search.type='search';
@@ -179,7 +205,7 @@ function details(s){
  openPanel(s.title);
  s.rows.forEach(([a,b,t,body])=>{
    panel.insertAdjacentHTML('beforeend',`<h3>${t}</h3><p>${body}</p>`);
-   choice('Day '+a+' – '+b+'　查看這段筆記',()=>archive(Array.from({length:b-a+1},(_,j)=>a+j)));
+   choice('Day '+a+(a===b?'':' – '+b)+'　查看這段筆記',()=>archive(Array.from({length:b-a+1},(_,j)=>a+j)));
  });
 }
 function diary(){
@@ -190,7 +216,8 @@ function diary(){
 }
 $('#menu').onclick=()=>{
  openPanel('章節總覽');
- choice('搜尋全部 364 篇筆記',()=>archive());
+ choice('搜尋全部 365 篇筆記',()=>archive());
+ choice('下載年度小卡',gallery);
  slides.forEach((s,i)=>choice('<b>'+pad(i+1)+'</b>'+s.title,()=>go(i)));
 };
 $('#share').onclick=async()=>{

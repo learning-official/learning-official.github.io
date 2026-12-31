@@ -128,3 +128,31 @@ h1{letter-spacing:-.066em;-webkit-text-stroke:.026em}
  #menu{font-size:0;width:39px;padding:0;gap:0}
  #menu svg:not(.poster){display:block}
 }
+.ranking,#panel .ranking{display:grid;grid-template-columns:3.1em 1fr auto;width:100%;align-items:center;text-align:left;gap:10px;line-height:1.4;padding:12px 0;border:0;background:linear-gradient(to right,currentColor var(--score),#0002 var(--score)) bottom/100% 4px no-repeat}
+.ranking span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ranking b{font-family:monospace}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#panel .cards button{flex-direction:column;border:0;gap:8px;padding:6px;border-radius:14px;font-size:clamp(13px,3.5vw,17px)}
+.cards canvas{width:100%;border-radius:12px}
+.card-stack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4%;margin:28px 0 8px}
+.card-stack canvas{width:100%;border:1px solid;border-radius:7px;box-shadow:3px 4px var(--ink)}
+.card-stack button:nth-child(odd){rotate:-6deg}
+.card-stack button:nth-child(even){rotate:6deg}
+.card-stack button:hover{transform:translateY(-8px) scale(1.06)}
+#story .read-day{display:inline-block;text-decoration:underline;text-underline-offset:5px;font-weight:bold;margin-right:24px}
+@media(max-height:800px){
+ .ranking{padding:9px 0;font-size:15px}
+ .inner .row{padding-block:4px}
+}
+@media(max-width:420px){
+ .cards{gap:8px}
+ .ranking{font-size:14px;gap:4px}
+ #story .read-day{font-size:14px;margin-right:14px}
+}
+@media(max-height:800px){
+ .inner .row{padding-block:3px}
+ .inner .rows{margin-top:10px}
+}
+@media(max-width:360px){
+ .inner .cta{margin-top:10px;padding-inline:16px}
+}

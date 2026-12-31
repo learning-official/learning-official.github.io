@@ -3213,7 +3213,7 @@
       });
       await Promise.all(loadPromises);
       const javaDay = Number(new URLSearchParams(location.search).get('javaDay'));
-      if (Number.isInteger(javaDay) && javaDay >= 1 && javaDay <= 364) {
+      if (Number.isInteger(javaDay) && javaDay >= 1 && javaDay <= 365) {
         ui.jumpToDay(findPartForDay(javaDay), 'Day' + javaDay, 'instant');
       }
       
