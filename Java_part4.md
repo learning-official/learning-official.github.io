@@ -2468,3 +2468,329 @@
 - 小結 ⭐⭐⭐
     - 從原本只在本機的 `mvn spring-boot:run`，到現在能自己包 Docker、接 Redis 系統、掛 Nginx 部署上雲端，Part-4 總算是漂亮收官ㄌ！
     - 明天就是今年最後一天啦～～
+
+## Day365
+#### 學習重點 : 最後一天 - 歷程心得與未來發展
+- 心得 ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐
+    - 先讓我吶喊一下，阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿阿！！
+    - **我竟然真的做到了！！！**
+    - 好難想像我做到了！說真的，我一直覺得我會失敗，害怕哪天會因為考試、社交、生病等等原因而無法延續我的學習連勝。
+    - 還記得為了保持學習，特地在出去玩的時候還要背一台電腦，雖然是有點自找苦吃了啦ww，但就是覺得必須做到我年初發下的誓言，如今也算是熬過來了！
+    - 這365天中，有些日子是因為對新知識充滿好奇而學習，有些日子是因為專案做到一半，迫不及待想把功能做完，當然也有些日子單純是因為今天還沒寫筆記，所以不得不打開電腦ww。
+    - 尤其是到了後期，說真的，有時候打開電腦就開始頭痛了ww，但為了連是不得不做QAQ
+    - 還記得今年初在做Java基本語法學習時，我時常在想，我接下來還有什麼可以學？
+    - 現在看來，我還是太淺了ww，一個Spring Boot就耗掉我一整年了，甚至還只碰到了很基本的使用方式，內部原理那是一竅不通。
+    - 好啦，心得講太多了，先來回顧一下自己的歷程！
+- 年度學習回顧 ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐
+    - 我想好像也不用特別把歷程內容全部寫出來，稍微屢一下流程就好了w，畢竟真要寫的話，可能又要多開一篇HackMD了🤣。
+    - 先來綜整一下我今年所學習到的東西：
+        - **Java 基礎語法與物件導向（OOP）**
+            - 基本資料型態、運算子、流程控制、迴圈、陣列
+            - Class、Object、Constructor、Access Modifiers
+            - 封裝（Encapsulation）
+            - 繼承（Inheritance）
+            - 多型（Polymorphism）
+            - 抽象（Abstraction）
+            - Interface、Abstract Class、Inner Class
+            - Generics、Varargs、Type Erasure
+        - **Java 核心 API**
+            - java.lang、java.util
+            - Object、Enum、Record、Void
+            - String、StringBuilder、StringBuffer
+            - Collections Framework
+            - ArrayList、LinkedList、HashMap、HashSet、Deque
+            - Iterator、Iterable、Comparable、Comparator
+            - Optional、Collectors
+        - **Functional Programming**
+            - Lambda Expression
+            - Method Reference
+            - Functional Interface
+            - Function、Consumer、Supplier、Predicate
+            - Stream API
+            - Mapping、Filtering、Grouping、Reducing、Partitioning
+        - **Java 底層原理與執行環境**
+            - JDK、JRE、JVM
+            - Java Bytecode
+            - HotSpot JVM、JIT Compiler
+            - Runtime Data Area
+            - Garbage Collection（GC）
+            - Reflection、Annotation
+            - Java Native Interface（JNI）
+            - Java Platform Module System（JPMS）
+        - **資料結構**
+            - Array、Linked List
+            - Double Linked List實作
+            - Stack、Queue、Deque
+            - Hash Table、Hash原理
+            - 集合之間的效能與使用情境比較
+        - **Java IO 與例外處理**
+            - File、InputStream、OutputStream
+            - FilterStream、BufferedStream
+            - Reader、Writer
+            - Serialization、Deserialization
+            - Try-with-resources
+            - Checked Exception、Unchecked Exception
+            - Custom Exception、Exception Handling
+        - **多執行緒與並行處理（Concurrency）**
+            - Thread、Runnable、Callable
+            - Executors、ExecutorService、Future
+            - synchronized、volatile、Lock
+            - 可見性（Visibility）
+            - 原子性（Atomicity）
+            - Race Condition、Deadlock
+            - 非同步任務處理
+        - **Java Web 開發**
+            - Jakarta EE
+            - Apache Tomcat
+            - Servlet、JSP、JSTL
+            - Session、Cookie
+            - HTTP Request、Response、Status Code
+            - RESTful API
+            - MVC架構
+        - **Spring Framework**
+            - Spring Boot
+            - IoC、DI、Bean生命週期
+            - AOP（Aspect-Oriented Programming）
+            - Spring MVC
+            - Spring JDBC
+            - Spring Data JPA
+            - Spring Security
+            - Spring Scheduling
+            - Spring Cache
+            - ControllerAdvice、全域例外處理
+        - **資料庫與資料管理**
+            - SQL、CRUD
+            - ORM、Entity、Repository
+            - JPQL
+            - Entity關聯設計
+            - Cascade、FetchType
+            - Pageable、分頁查詢
+            - N+1 Problem
+            - Transaction、Rollback
+            - Optimistic Lock、Retryable
+            - 資料一致性問題
+        - **身分驗證與權限管理**
+            - JWT（JSON Web Token）
+            - BCrypt
+            - Authentication、Authorization
+            - SecurityContext、SecurityFilterChain
+            - UserDetails、AuthenticationProvider
+            - Method Security、PreAuthorize
+            - PermissionEvaluator
+            - 角色與權限管理
+            - JWT黑名單機制
+        - **軟體架構與設計**
+            - Controller-Service-DAO分層架構
+            - DTO、Entity、Request、Response
+            - Builder Pattern
+            - Strategy Pattern
+            - Method Chaining
+            - MapStruct、BeanUtils、Lombok
+            - 共用邏輯抽離、程式碼重構
+        - **系統整合與中介軟體**
+            - Apache Kafka
+            - Redis
+            - Lua Script
+            - ShedLock
+            - Cron Expression
+            - Spring Mail
+            - Webhook
+            - 第三方金流API串接
+        - **快取與系統效能**
+            - Cacheable、CacheEvict
+            - RedisTemplate、Redis Serializer
+            - TTL、ZSet
+            - Rate Limit（限流）
+            - 快取穿透、快取擊穿、快取雪崩
+            - 熱銷商品排行榜
+            - 超賣問題與並行控制
+        - **測試與開發工具**
+            - Unit Test
+            - JUnit、Mockito
+            - Assertion
+            - Swagger / OpenAPI
+            - Maven
+        - **容器化與雲端部署**
+            - Docker Image、Container
+            - Dockerfile
+            - Docker Compose
+            - Volume、Health Check
+            - Environment Variables
+            - 開發環境與正式環境配置
+            - GCP Compute Engine（VM）
+            - Nginx Reverse Proxy
+        - **Java 證照考題練習**
+            - Java Foundation
+            - Java OCA
+            - Java OCP
+            - 各種奇奇怪怪的Java語法陷阱以及編譯問題ww
+        - **Minecraft Plugin 開發**
+            - Minecraft PaperMC
+            - Event Listener
+            - Inventory GUI
+            - ItemStack
+            - Brigadier、Command Tree
+            - Adventure API、TextComponent
+            - Configuration、YAML
+            - MiniMessage
+            - Vector
+            - Dialog
+            - Scheduler
+    - 等等...，怎麼整理完好像有點多www。
+    - 當然，上面列出來的東西並不代表我全部都精通了，有些只是淺淺接觸，有些是專案實作過，有些則是為了理解其他技術而特地去研究的。
+    - 甚至現在隨便挑幾個出來問我，我可能還要回來翻一下自己的筆記🤣。
+    - 不過這也正是我當初寫筆記的目的之一啦，至少忘記的時候還知道要去哪裡找！
+    - 現在回頭去看時間軸，才發現我的學習路線真的有夠隨便ww。
+    - 原本是想說學完Java基本語法後，就可以開始做一些自己想做的東西了，結果做到一半發現自己什麼都不會，又跑回去補Java，補完Java又跑回來做專案，做完專案又發現自己還有東西不會。
+    - 就這樣來來回回了一整年ouo。
+- 今年的實作成果 ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐
+    - **Spring Boot 使用者資料管控－電商系統**
+        - 這應該算是我今年花最多時間，也是最有成就感的一個專案了！
+        - 最初只是想說，既然學了Spring Boot，好像得做個實作，結果一做就是一年。
+        - 結果不知道為什麼，做著做著就變成一個電商系統了，而且還一路做到年底，這個小專案到底哪裡小了ww。
+        - **Part-1（Day63～80）－使用者資料管控**
+            - 使用者註冊、登入
+            - JWT Token生成與驗證
+            - BCrypt密碼雜湊
+            - 忘記密碼、臨時密碼
+            - Email寄送
+            - 刪除帳號
+            - 全域例外處理與統一Response格式
+        - **Part-2（Day111～156）－電商系統建立**
+            - Spring Data JPA導入
+            - 商品與分類管理
+            - 商品上下架、分頁查詢
+            - 使用者角色與權限管理
+            - 購物車系統
+            - 訂單系統
+            - 綠界金流API串接
+            - Webhook
+            - Transaction與Rollback
+            - Kafka非同步寄信
+            - AOP身分驗證與權限控管
+        - **Part-3（Day215～265）－系統架構與功能完善**
+            - Spring Scheduling定期任務
+            - 未付款訂單自動處理
+            - ShedLock分散式排程鎖
+            - Spring Security導入
+            - 自訂權限驗證機制
+            - 非同步執行緒身分處理
+            - 購物車與訂單功能完善
+            - 通知系統
+            - 使用者個人資料管理
+            - 管理員與賣家後台
+            - MapStruct資料轉換
+            - Swagger API文件
+            - 樂觀鎖與超賣問題處理
+        - **Part-4（Day334～364）－效能優化與雲端部署**
+            - Docker容器化
+            - Docker Compose環境建置
+            - 資料庫初始化
+            - Redis導入
+            - 商品分類樹快取
+            - API限流機制
+            - JWT黑名單
+            - ZSet熱銷商品排行榜
+            - Lua Script原子操作
+            - 環境變數與正式環境配置
+            - GCP VM部署
+            - Nginx反向代理
+        - 四個階段的專案實作加起來的學習天數就有146天，還沒算上中間為了專案而特地跑去學習的其他東西，難怪我一直覺得這個專案怎麼做都做不完ww。
+        - 而且我覺得最有趣的地方，是同一個功能在不同時期的我眼中，會有完全不同的實作方式。
+        - 身分驗證也是，從一開始自己解析JWT，到後來使用AOP抽離驗證流程，最後又把整套機制整合進Spring Security。
+        - 每隔一段時間回頭看以前寫的Code，都會有一種「阿我當初到底在寫什麼東西？」的感覺ww。
+        - 不過換個角度想，能夠發現以前的自己哪裡寫得不好，應該也代表自己有在進步吧！
+    - **Minecraft Plugin 開發（Day302～333）**
+        - 其實當初促使我學習Java的其中一個原因，就是想要自己寫Minecraft插件！
+        - 結果我竟然繞了302天才回到Minecraft的懷抱，這到底是什麼神奇的學習路線www。
+        - 這次從以前接觸過的Spigot轉向PaperMC，重新認識Minecraft伺服器的插件開發方式。
+        - 從最基本的事件監聽、GUI介面、指令註冊，到Brigadier指令樹、MiniMessage、Configuration以及Scheduler。
+        - 最後也實際做出了一個清道夫插件，將前面學習到的部分功能整合起來！
+        - 雖然沒有做出什麼驚天地泣鬼神的大型插件，但能夠回到當初想學習Java的起點，還是挺開心的ouo。
+    - **個人學習網站**
+        - 將自己的學習筆記整理並放到GitHub Pages上。
+        - 提供章節目錄、筆記搜尋、進度儀表板以及知識綜整等功能。
+        - 方便未來的自己回來查找以前學習過的內容，也希望能夠幫助到其他正在學習Java的人！
+        - [⭐ 點我前往個人學習網站 ⭐](https://learning-official.github.io/)
+    - **Java Wrapped 2026**
+        - 既然Spotify每年都有年度回顧，那我的Java學習歷程怎麼可以沒有自己的年度回顧呢ww。
+        - 所以我也部署了一份屬於自己的Java年度回顧，將這一整年從Day1到Day364的學習內容整理起來，順便配上了一點輕鬆的Jazz音樂。
+        - 有興趣的大家可以去看看！
+        - [🎵 點我前往 Java Wrapped 2026 🎵](https://learning-official.github.io/wrapped/)
+- 這一年帶給我的改變 ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐
+    - **從不知道要學什麼，到發現根本學不完**
+        - 年初的我還在煩惱，Java基本語法學完之後還有什麼東西可以學？
+        - 年底的我則是在煩惱，到底還有多少東西是我沒學過的🤣。
+        - 光是一個Spring Framework就能延伸出一大堆不同的技術，更不用說資料庫、網路、作業系統、分散式系統、雲端服務等等。
+        - 現在想想，想要把一門程式語言以及它周遭的生態系全部學完，根本就是一件不太可能的事情ww。
+    - **逐漸培養自主學習的能力**
+        - 我覺得這應該是今年最大的收穫之一。
+        - 從一開始需要知道下一個章節該學什麼，到後來可以透過自己遇到的問題，去尋找相關的技術以及解決方案。
+        - 而且很神奇的是我可以每次決定的方向竟然真的被我誤打誤撞走對了。
+- 這一年尚未完成的事情 ⭐⭐⭐⭐⭐
+    - 雖然前面列了一大堆東西，但其實還是有很多原本想研究，最後卻沒有時間研究的內容。
+    - 像是：
+        - Gradle
+        - JVM更深入的底層實作
+        - Native Method與C++
+        - Spring Framework內部原理
+        - 更完整的單元測試與整合測試
+        - 資料庫效能優化與索引設計
+        - 系統設計與分散式架構
+        - CI/CD與自動化部署
+        - 系統監控與Log分析
+        - 更多Minecraft Plugin的實作
+    - 不過我想，這些東西就先留給未來的自己吧ww。
+    - 如果要等到所有想學的東西都學完才肯結束這個系列，那我可能要寫到Day3650了。
+- 未來發展 ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐
+    - **關於明年的學習方式**
+        - 我想，下一年我應該不會再採用這種方式學習ㄌ。
+        - 主要是一整年下來真的太緊繃了，有時候明明已經很累了，卻還是會因為今天的學習進度尚未完成而感到壓力。
+        - 而且到了後期，有時候甚至會分不清楚，自己究竟是因為想要學習而打開電腦，還是單純為了維持學習連勝才打開電腦。
+        - 所以我想要給自己多一點彈性，也留一點時間好好休息、出去玩以及做一些其他有興趣的事情。
+        - 而且我還是個大學生欸，總不能整個大學生活都在寫Java吧www。
+    - **52週學習計畫**
+        - 目前的想法是，下一年想要嘗試看看以「週」為單位來進行學習。
+        - 每一週可以選擇一個自己感興趣的主題，主題之間可以完全沒有關聯，甚至可以跨出程式設計的領域。
+        - 但希望每一週結束時，都可以留下一個屬於自己的小成果。
+        - 可能是一個小工具、一個網頁、一個遊戲、一個插件、一篇技術研究，甚至只是一個成功驗證自己想法的小實驗。
+        - 如果遇到比較大型的專案，也可以拆成好幾週來完成，每一週設定一個小目標就好了。
+        - 這樣一來，我就可以自由安排一個星期中的學習時間，也不用再為了出去玩而特地背一台電腦了🤣。
+        - 至於最後會不會真的採用這個方式，就讓我再思考一下下w。
+    - **關於作品與專案**
+        - 由於我目前還是個大學生w，接下來應該還是會偏向多做一些作品以及專案。
+        - 這一年花了很多時間學習各種技術，下一步我想要試著把這些技術應用在更多不同的情境中。
+        - 希望未來可以從一個想法開始，自己規劃需求、設計架構、實作功能、測試、部署，最後做出一個真正有人願意使用的東西。
+        - 當然，如果有機會的話，也希望可以嘗試看看與其他人共同開發專案，畢竟自己一個人寫Code跟團隊協作應該又是完全不同的體驗。
+    - **關於AI**
+        - 再來就是，我想要多關注一下AI的發展了ww。
+        - 說真的，我這一年其實用到AI的機會並沒有想像中那麼多，對於AI圈也沒有太大的關注，讓我看起來好像原始人www。
+        - 明明其他人已經在玩AI Agent了，然後我還在研究Java物件到底是怎麼被建構出來的ww。
+        - 未來想要嘗試看看：
+            - AI API串接
+            - AI Agent
+            - AI輔助程式開發
+            - AI後端系統的整合
+            - 自動化工具的應用
+        - 同時也希望自己能夠保有獨立思考以及判斷程式碼正確性的能力，畢竟AI寫出來的Code，最後還是得由自己去理解、驗證以及維護。
+    - **關於Java**
+        - 至於Java的部分，雖然這個365天的學習系列即將結束，但我想我應該還是會繼續使用它。
+        - 畢竟都花了一整年的時間培養感情了，現在直接把它丟掉好像也說不太過去ww。
+        - 未來如果有遇到值得研究的技術、專案上的問題，或是突然對某個底層原理產生興趣，應該還是會繼續補充相關的筆記。
+---
+
+# 🎉 Java 學習歷程 — 完結
+
+> **2026.01.01 ～ 2026.12.31**
+>
+> **365 Days. 4 Parts. 1 Journey.**
+>
+> 從一行 Hello World 開始，走完了屬於我的365天。
+
+## 365/365  ✅
+
+- 好啦，終於可以把這個系列畫下句點了！
+- 明天起床終於不用再想今天的Java要學什麼了ww。
+- 2026年的我，辛苦啦！
+
+### 我們下一段旅程再見ㄌ～～ 👋
